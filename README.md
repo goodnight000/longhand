@@ -9,7 +9,9 @@ Modern LLMs don't write poorly because they lack vocabulary. They write poorly b
 ---
 
 ## Read the Full Plan
-- **[ROADMAP.md](./ROADMAP.md)** — Base model selection, pure-human data strategy, post-training recipe (LoRA SFT, FTPO anti-slop, SimPO/KTO, Rubric-RL), evaluation harness, compute estimates, and phased timeline.
+- **[ROADMAP.md](./ROADMAP.md)** — High-level plan, training pipeline (LoRA SFT, FTPO anti-slop, SimPO/KTO, Rubric-RL), evaluation harness, 200-person operating model, and phased timeline.
+- **[docs/BASE_MODELS.md](./docs/BASE_MODELS.md)** — Deep late-2026 base model evaluation (`Gemma 4 31B` Base, `Qwen 3.8`, `Inkling / Inkling 2`, `Amazon Ergo`, `Seed-OSS-36B-Base-woSyn`, `Mistral Small`, `GLM-5.x`, `DeepSeek-V4`), tokenizer fertility, fine-tuning traps, and local VRAM realities.
+- **[docs/DATA_PLAYBOOK.md](./docs/DATA_PLAYBOOK.md)** — Exact clean-room corpora & legal traps, 1900–1930 Modernist PD filtering, Backtranslation & REER recipes, the 3-for-1 De-Slop Surgery pipeline, de-slopped 15% instruction replay, and `datatrove` / `slop-forensics` thresholds.
 - **[CONTRIBUTING.md](./CONTRIBUTING.md)** — How to join one of the four working pods, clean-room copyright/provenance rules, and Day-1 ways to help (no Git experience required for writers & readers).
 
 ---
