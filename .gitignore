@@ -1,0 +1,27 @@
+# Large binaries, datasets, and model weights belong on Hugging Face, not GitHub
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf
+*.exl2
+*.parquet
+*.jsonl
+*.arrow
+data/raw/
+checkpoints/
+outputs/
+wandb/
+
+# Python / environment
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
