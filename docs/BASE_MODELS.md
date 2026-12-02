@@ -1,84 +1,71 @@
-# Longhand — Deep Base Model Evaluation (Late 2026)
+# Longhand — Base Model Evaluation (Cloud / GB300, 100% Open-Source Stack)
 
-> **Purpose:** Rigorous engineering comparison of late-2026 open-weights base models—including **Qwen 3.8**, **Inkling / Inkling 2** (Thinking Machines Lab), **Amazon Ergo** (AWS re:Invent, Dec 1, 2026), **Gemma 4**, **Mistral Small 3.1/3.2/4**, **Seed-OSS-36B-Base-woSyn**, **GLM-5.x**, and **DeepSeek-V4**—evaluated specifically for fine-tuning a soulful, non-slop creative writing LLM by an open-source collective.
-
----
-
-## 1. Deep Dive on the Three New Late-2026 Releases
-
-### A. Qwen 3.8 (Alibaba — Aug 2026)
-Alibaba released three checkpoints (`Qwen/Qwen3.8-27B`, `Qwen/Qwen3.8-Flash-Next`, `Qwen/Qwen3.8-2.4T-A95B`)—**none of them are raw pretrained `-Base` checkpoints** (all ship post-trained with hybrid/forced reasoning):
-
-- **`Qwen/Qwen3.8-27B` (27.78B Dense, Apache 2.0, 262K native / 1M YaRN):**
-  - *Pros:* Proven fine-tuneable for crisp human communication (e.g., `Hemmingway-1` is built on `Qwen3.8-27B`, though its creators kept the dataset closed, noted weaker long-form fiction, and later restricted weights to `CC BY-NC 4.0`). Strong instruction/lore tracking and mild refusals.
-  - *Hidden Traps:*
-    1. **No pure `-Base` checkpoint:** You start by fighting a coding/STEM hybrid-thinking prior and overactive `<think>` tokens.
-    2. **Brittle 3:1 Gated DeltaNet fine-tuning:** 48 of 64 layers are linear-attention Gated DeltaNet blocks, only 16 are full attention. Unsloth warns against 4-bit QLoRA on DeltaNet (forcing BF16 LoRA on 80GB GPUs), legacy LoRA `target_modules` **silently skip 75% of the model** (the DeltaNet layers), and `sample_packing` in Axolotl requires brittle `flash-linear-attention` pins.
-    3. **Tokenizer allocation:** Upgraded to `248,320` BPE (up from 152K), but a large share goes to CJK multilingual tokens and code indentation rather than English literary fertility.
-- **`Qwen/Qwen3.8-Flash-Next` (~176–180B total / ~6B active, Qwen Community License 1.0):** Exotic `qwen4_exp` preview with a 51B N-gram Engram table (`mmap` RAM overhead), custom non-Apache license, and a 6B active prose ceiling. **Skip.**
-- **`Qwen/Qwen3.8-2.4T-A95B` (2.4T / 95B active, custom license, forced `<think>`):** ~1.2 TB VRAM at 4-bit; mandatory `<think>` destroys prose flow and inflates output cost. **Skip.**
-
-### B. Inkling / Inkling 2 (Thinking Machines Lab — 2026)
-All four releases (`Inkling` 975B-A41B, `Inkling-Small` 276B-A12B, `Inkling-2-Small` 594B-A17B, `Inkling-2-Mini` 26.4B-A3.4B) are **Apache 2.0 + Model AUP**, 1M native context, `201,024` vocab (`tml-renderers`). **None ship as raw pre-RLHF `-Base` checkpoints**—they are unified-RL / distilled customizable reasoning bases with a strong SWE/coding prior.
-
-- **`thinkingmachines/Inkling-2-Small` (594B total / 17B active MoE, Nov 2026):**
-  - *Pros:* **Remarkably cheap to train on Tinker** (~$1.50/M train tokens at 64K, $3.00 at 256K; $0.30/$1.00 inference with 80% cache discount), AND Tinker allows full open-weight export via `training_client.save_weights_external()` → standard HF PEFT LoRA.
-  - *Dealbreaker for local open-weights:* **172 GB+ GGUF / ~600 GB MXFP8** makes community self-hosting unfeasible. Also requires heavy de-coding/anti-verbosity tuning. Viable *only* as a secondary hosted-API track.
-- **`thinkingmachines/Inkling-2-Mini` (26.4B physical / 3.4B unique active Looped MoE, Nov 2026):**
-  - *Pros:* Easy 22–24GB Unsloth QLoRA (~20GB native NVFP4/MXFP8); middle 12 layers loop 3× (~5.4B effective active).
-  - *Dealbreaker for literary prose:* **3.4B unique active FFN parameters** hits a hard literal-mindedness ceiling. Weight-looping boosts algorithmic reasoning (math/code), *not* vocabulary richness, idiomatic voice, or subtle characterization.
-
-### C. Amazon Ergo (`Amazon-FMR/Ergo` — AWS re:Invent, Dec 1, 2026)
-- **Single size only:** **1.1T total / 55B active MoE** (64L: 1 dense + 63 MoE, 256 experts top-8 + 1 shared; GQA 48 local SWA + 16 global; 1M context, 128K output). No smaller sizes and **no raw `-Base` checkpoint**.
-- **License:** Custom `Amazon Ergo Open-Weights License` (Amazon AUP + >$20M/yr MaaS agreement clause + no training-data reconstruction).
-- **Hardware & Domain Mismatch:** **626 GB MXFP4 / 1.17 TB MXFP8 / 2.22 TB BF16**—requires 8×H200/B200 or AWS Trainium3 clusters. Purpose-built for autonomous SWE/coding agents with always-on reasoning effort. **Hard pass for creative writing.**
+> **Context:** Longhand is **not** constrained to running on a 24GB consumer GPU, and we do **not** use closed fine-tuning SaaS (no Tinker). Our flagship trains on a borrowed **NVIDIA GB300** via **100% open-source Axolotl + vLLM/SGLang**, acting as the **Craft Writer** downstream of a frontier researcher (`Research Dossier → Pleasant Human Prose`).
 
 ---
 
-## 2. Master Engineering Comparison Matrix
+## 1. Primary Candidate: `zai-org/GLM-5.3-Flash` (320B-A18B, MIT)
 
-| Contender | True Raw `-Base`? | Arch & Params | License | Vocab & Literary Fertility | Context (Advertised / Reality) | Local Consumer GPU Fit (Q4 / Q6) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`google/gemma-4-31B`** | **YES** (`-pt` base) | **30.7B Dense** (50 SWA + 10 Global, K=V, QK-Norm) | **Apache 2.0** | **262,144** SentencePiece (**best EN lit fertility ~1.2–1.3 tok/word**) | 256K / **50/60L have 1,024-tok SWA** (subtle continuity softens past ~32–64K) | **~18–20 GB (Q4 — fits 24GB!)** / **~24–27 GB (Q6 — fits 32GB!)** |
-| **`google/gemma-4-12B`** | **YES** (`-pt` base) | **12B Dense** | **Apache 2.0** | **262,144** SentencePiece | 256K / 5:1 SWA | **~7.5 GB (Q4)** / **~10 GB (Q6 — fits 16GB!)** |
-| **`Seed-OSS-36B-Base-woSyn`** | **YES — PUREST** (zero synthetic instruct data) | **36B Dense** Full GQA (64L) | **Apache 2.0** | 155,136 i18n BPE (higher EN splitting) | **512K true full attention** (no SWA / no linear compression) | **~21.5–23 GB (Q4 — overflows 24GB w/ KV!)** / ~29–31 GB (Q6) |
-| **`Mistral-Small-3.1-24B-Base-2503`** | **YES** *(Small 3.2 & Small 4 are Instruct/MoE only)* | **24B Dense** Full GQA | **Apache 2.0** | 131,072 Tekken BPE | 128K full GQA *(Mar 2025 pretrain—older)* | **~14.5 GB (Q4)** / **~20 GB (Q6)** |
-| **`Qwen/Qwen3.8-27B`** | **NO** (post-trained hybrid-think) | **27.8B Dense** (48 Gated DeltaNet + 16 Full) | **Apache 2.0** | 248,320 BPE (CJK/code-heavy) | 262K (1M YaRN) / recurrent compression | ~17–18 GB (Q4) / ~23–25 GB (Q6) *(BF16 LoRA required!)* |
-| **`Gemma 4 26B-A4B`** | **YES** | 25.2B / **4B active MoE** | **Apache 2.0** | 262,144 SentencePiece | 256K / 5:1 SWA | ~15–16 GB (Q4) *(4-bit QLoRA breaks routing; 4B active caps prose)* |
-| **`Inkling-2-Mini`** | **NO** (distilled RL) | 26.4B / **3.4B active Looped MoE** | **Apache 2.0** (+ AUP) | 201,024 (`tml-renderers`) | 1M native | ~20 GB native NVFP4/MXFP8 *(3.4B active caps subtext)* |
-| **`Inkling-2-Small`** | **NO** (unified RL) | **594B / 17B active MoE** | **Apache 2.0** (+ AUP) | 201,024 (`tml-renderers`) | 1M native | Cloud only (~172–600 GB) *(cheap Tinker LoRA: $1.50/M)* |
-| **`Mistral-Small-4-119B-2603`** | **NO** (unified MoE) | **119B / 6.5B active MoE** | **Apache 2.0** | 131,072 Tekken | 256K | ~65–75 GB (Q4 — won't fit 32GB!) |
-| **`DeepSeek-V4-Flash-Base`** | **YES** | **284B / 13B active MoE** | **MIT** | 129,280 (custom encoder) | **1M CSA/HCA sparse attn** | Multi-GPU / Tinker (`V4.1-Flash` API $0.15/$0.60) |
-| **`GLM-5` / `GLM-5.3`** | `GLM-5`: **YES**; `5.3`: Post-trained | **744B / 40B active MoE** | **MIT** | 154,880 | 200K–1M IndexShare | Cloud / Tinker (`5.3` leads open-weight EQ-Bench CW v3) |
-| **`Amazon-FMR/Ergo`** | **NO** (always-on SWE) | **1.1T / 55B active MoE** | **Custom + AUP** | 262,144 | 1M / 128K out | Unrunnable locally (626 GB MXFP4 / 2.22 TB BF16) |
+| Attribute | Verified Spec |
+| :--- | :--- |
+| **Hugging Face ID** | `zai-org/GLM-5.3-Flash` *(load the `-BF16` checkpoint for Axolotl QLoRA/LoRA)* |
+| **Architecture** | **320B total / 18B active** MoE (`model_type: glm5_next`), hybrid DeepSeek Sparse Attention (DSA) + Kimi Linear Attention (KDA) + vision tower |
+| **Context Window** | **1M native** |
+| **License** | **MIT** (fully open for commercial and community weights) |
+| **Open-Source Training Support** | **Official Axolotl support** (`glm5_next`) with LoRA/QLoRA + FSDP2 + Cut Cross Entropy (CCE) |
+| **Serving** | Open-source **vLLM / SGLang** |
+
+### Why It Fits Our 4-Mode Dossier → Prose Role
+1. **Frontier capacity without cluster-crushing active cost:** 320B total parameters gives deep stylistic nuance and reliable synthesis-to-prose fidelity across `script`, `essay`, `report`, and `fiction`, while 18B active params keeps training and inference fast on Blackwell Ultra.
+2. **Clean MIT license:** Zero MaaS caps, zero AUP clauses—100% clean for a 200-person open-source release.
+3. **Strong structural & length adherence:** Handles dense multi-part Research Dossiers cleanly without dropping caveats or losing pacing.
+
+### Key Architectural Quirk & Exact Axolotl Guardrails
+1. **Forced Thinking (`low` / `high` / `max`):** Z.ai's stock API rejects `thinking: disabled`, and stock tone can lean structured/academic. During Burst #1 on GB300, **explicitly A/B test (a) tiny 2–3 bullet craft `<think>` vs. (b) empty `<think></think>`** during LoRA SFT (Hypothesis H4) and let held-out readers judge both pleasantness and dossier faithfulness.
+2. **Exact Axolotl `glm5_next` Configuration Rules:**
+   - **Load from `-BF16`** (native FP8 cannot be quantized directly with `bitsandbytes`).
+   - **Never set `lora_target_linear: true` or broad `gate_proj/up_proj/down_proj` wildcards**—they accidentally catch and corrupt the vision tower and DSA indexer. Explicitly target DSA (`q_a_proj`, `q_b_proj`, `kv_a_proj_with_mqa`, `kv_b_proj`), KDA (`q_proj`, `k_proj`, `v_proj`), and `o_proj` (plus language-only MoE projections after a trainable-module audit).
+   - Set `attn_implementation: sdpa`, install `flash-linear-attention` for sample packing, and enable **Cut Cross Entropy (CCE)** to slash activation VRAM.
+   - Smoke-test learning rate and gradient norms on a small subset before launching the full run.
 
 ---
 
-## 3. Final Recommendations & Engineering Traps
+## 2. GB300 Hardware Fit Matrix
 
-### Track A — Primary Local Open-Weights Flagship: **`google/gemma-4-31B` (Pure Base, Apache 2.0)** + **`google/gemma-4-12B` Companion**
-- **Why it wins decisively for Longhand:**
-  1. **True pre-RLHF Base (`-pt`)**: Zero baked-in assistant voice, moralizing wrap-ups, or `<|think|>` interference—critical when a 200-person collective can supply clean human prose + 15% de-slopped general replay.
-  2. **Best English literary tokenizer (`262K` SentencePiece):** Preserves exact dialogue whitespace, em-dashes, and rare literary words without awkward subword fragmentation.
-  3. **30.7B Dense capacity:** Clean 4-bit QLoRA (~20–25GB VRAM) & BF16 LoRA in Unsloth/Axolotl with zero MoE router collapse, and dramatically deeper voice/subtext than 3.4B–6.5B active MoEs.
-  4. **Community hardware fit:** Q4_K_M fits a single **24GB RTX 3090/4090** (thanks to 5:1 SWA KV savings); Q6_K fits **32GB RTX 5090 / Apple Silicon**; companion `12B` fits **16GB laptops**.
-- **Required Training Guardrails for Gemma 4 31B:**
-  - Pin tight gradient clipping (`max_grad_norm: 0.1`) and conservative LR (`~5e-5` LoRA / `1e-5–2e-5` CPT) to prevent QK-RMSNorm spikes.
-  - Enable `gemma4_hybrid_attn_impl: true` / `flex_attention` in Axolotl (standard FA2 chokes on global head dims).
-  - For book-length continuity past ~32K–64K tokens, pair with a lightweight chapter-summary / lorebook harness (since 50/60 layers have a 1,024-token sliding window).
+| GB300 Configuration | Fast GPU HBM3e | Unified Memory | What Fits Cleanly in Open-Source Axolotl |
+| :--- | :--- | :--- | :--- |
+| **DGX Station GB300** *(1× B300)* | **252 GB** | 748 GB (+496 GB LPDDR5X) | **`GLM-5.3-Flash` 4-bit QLoRA** (~185 GB weights + ~40 GB activations w/ CCE) fits inside HBM3e; pure BF16 (~640 GB) spills to CPU RAM. **31B–36B dense** fits pure BF16 LoRA effortlessly. |
+| **GB300 Superchip** *(2× B300)* | **576 GB** | ~1 TB | **`GLM-5.3-Flash` 4-bit QLoRA** flies with massive headroom; BF16 LoRA fits with mild CPU offload. |
+| **Multi-GPU GB300 Node** *(4×–8× B300)* | **1.15 – 2.3 TB** | 2–4+ TB | **`GLM-5.3-Flash` pure BF16 LoRA (FSDP2)** flies with zero quantization compromise; also unlocks `DeepSeek-V4.1-Flash` / `GLM-5.3` full experiments. |
 
-### Track B — Pure-Base Long-Context Alternative: **`ByteDance-Seed/Seed-OSS-36B-Base-woSyn` (Apache 2.0)**
-Choose this over `Gemma 4 31B` *only* if true 64K–256K full-attention novel coherence is a hard requirement, you plan a large English literary CPT stage (to warm up its flatter ZH/STEM-tilted base), and you are comfortable setting **32GB+ VRAM** as the minimum local floor.
+---
 
-### Track C — Optional Cloud / Tinker Frontier Track
-If the collective also wants a frontier-scale hosted model alongside the local 31B release:
-- **Zero-Ops Managed LoRA (Tinker):** **`GLM-5.3`** (strongest native open-weight literary voice on EQ-Bench CW v3) or **`DeepSeek-V4.1-Flash` (284B-A13B)** (expressive, non-sanitized prior, 1M context, cheap inference). Keep `Inkling-2-Small` as a secondary experiment if Tinker training economics dominate, knowing you must strip its coding/reasoning tone.
-- **Multi-GPU Frontier Pure Base:** **`DeepSeek-V4-Flash-Base`** (MIT, 284B-A13B, 1M CSA/HCA).
+## 3. Complete Cloud / GB300 Contender Evaluation
 
-### Six Engineering Traps to Avoid
-1. **Never choose a 3.4B–6.5B active MoE (`Inkling-2-Mini`, `Gemma 4 26B-A4B`, `Mistral Small 4`) as your flagship literary model**—small active FFN capacity starves subtext and idiom, and 4-bit QLoRA degrades fine-grained MoE routing.
-2. **Never run legacy LoRA configs on `Qwen3.8-27B`**—standard attention target lists silently miss 75% of the network (the Gated DeltaNet layers), and 4-bit QLoRA breaks DeltaNet.
-3. **Never touch `Amazon Ergo` for creative prose**—wrong domain prior (SWE agents), custom AUP license, no base checkpoint, 626GB–2.2TB footprint.
-4. **Never train on `gemma-4-31B-it` when `google/gemma-4-31B` pure base exists**—fine-tuning `-it` leaves RLHF assistant cadence and `<|think|>` artifacts buried in the weights.
-5. **Never confuse `Llama 3.3 70B` with a base model**—no 3.3 base exists (forces a July 2024 `Llama-3.1-70B` base under a non-Apache license that misses 16–32GB consumer GPUs).
-6. **Never rely on unassisted 256K context in Gemma 4 for multi-chapter continuity** without testing past 32K or adding a chapter-summary/lorebook layer.
+We settle the final base model **empirically via our Phase-4 Matched Pilot Bake-Off** rather than on paper. Here is how every serious late-2026 open-weights candidate stacks up when local 24GB VRAM is off the table:
+
+| Model (HF ID) | Params (Total / Active) | License | True Raw `-Base`? | Strengths for Dossier → Pleasant Prose | Caveats / Verdict |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`zai-org/GLM-5.3-Flash`** | **320B / 18B** MoE | **MIT** | No (post-trained) | **Primary Favorite.** Best balance of smarts, MIT license, 1M ctx, and Axolotl support on GB300. | Forced thinking in stock release; verify `<think>` suppression in Burst #1. |
+| **`zai-org/GLM-5.3`** | **753B / ~40B** MoE | Free (<$10B MaaS) | No (`GLM-5` has base) | Top open-weight EQ-Bench CW v3 voice/subtext ceiling (~40B active). | ~1.5 TB BF16 / ~420 GB 4-bit—only practical on 2×–8× B300 nodes. |
+| **`deepseek-ai/DeepSeek-V4.1-Flash`** | **552B MoE + 196B Engram** (8B prefill / **16B decode**) | **MIT** | No (`V4-Flash-Base` exists) | Pure MIT, crisp constraint obedience, huge Engram factual memory (great for `report` & `essay`), fast fluid dialogue. | Stock voice leans slightly utilitarian/dry; Engram architecture requires custom Axolotl/Megatron verification; heavy total footprint on 1× B300. |
+| **`google/gemma-4-31B-it` & `google/gemma-4-31B`** | **30.7B Dense** | **Apache 2.0** | **YES** (`-pt` base + `-it`) | **Best 31B Bake-Off Control.** Best English literary tokenizer (`262K`), fits pure BF16 on 1× B300, lets us test both `Base` vs. `-it` AND H2 (31B vs. 320B). | 50 of 60 layers use a 1,024-token sliding window (verify multi-section dossier continuity empirically); base checkpoint requires verifying chat-token embeddings before LoRA. |
+| **`allenai/Olmo-3.1-32B-Instruct-SFT`** | **32B Dense** | **Apache 2.0** | **Pre-DPO/RLVR SFT** *(+ disclosed pretrain!)* | **Unique Scientific Control.** Published *after* instruction SFT and *before* DPO/RLVR—tests our thesis on when assistant slop enters, and is the only contender with fully disclosed pretraining data. | Lower raw baseline capacity than 320B MoEs; test in Phase-4 bake-off. |
+| **`ByteDance-Seed/Seed-OSS-36B-Base-woSyn`** | **36B Dense** | **Apache 2.0** | **YES** (zero synthetic instruct data) | Purest dense base + true 512K full GQA attention (no sliding-window blinders). | Flatter starting English prose; keep as optional dense fallback if long dossiers choke Gemma 4. |
+| **`Qwen/Qwen3.8-27B`** | **27.8B Dense** (3:1 Gated DeltaNet) | **Apache 2.0** | No (hybrid-think) | Toggleable thinking; proven tunable (`Hemmingway-1`). | Brittle DeltaNet LoRA/packing ergonomics; keep in cheap Phase-1 baseline only unless it surprises readers. |
+| **`thinkingmachines/Inkling-2-Small`** / **`Mini`** | **594B-A17B** / **26.4B-A3.4B** | **Apache 2.0 + AUP** | No (RL/distilled) | 1M context, strong factual parsing. | Dry/verbose SWE prior; Apache + AUP isn't plain Apache; `Mini` can't fully disable reasoning; `Small` loses its main edge once Tinker SaaS is ruled out. |
+| **`Kimi K2.6` / `K3`** | **1T–2.8T MoE** | Mod-MIT / Custom | No | Naturally flowing atmospheric stock prose. | Impractical to fine-tune/host on a single borrowed GB300 box. |
+| **`Amazon-FMR/Ergo`** | **1.1T / 55B** MoE | **Custom + AUP** | No (always-on SWE) | — | **Hard pass:** SWE-agent only, custom license + AUP, 626 GB MXFP4 / 2.22 TB BF16. |
+
+---
+
+## 4. Phase-4 Pilot Bake-Off Design (Empirical Decision Rule)
+
+Before committing 200 contributors to `v1.0`, run a matched **LoRA SFT bake-off** on `dataset-v0.1` (~3M–5M tokens) during **GB300 Burst #1**:
+
+1. **`GLM-5.3-Flash`** (empty `<think></think>` vs. 2–3 bullet craft `<think>`) — tests H4 & primary flagship viability.
+2. **`Gemma 4 31B-it`** vs. **`Gemma 4 31B` (Base)** — resolves Base vs. Instruct empirically (verifying chat-token embedding behavior on Base) and tests H2 (31B vs. 320B on Dossier → Prose).
+3. **`Olmo-3.1-32B-Instruct-SFT`** — tests pre-RLHF instruction SFT cleanly.
+4. *(If 4×–8× B300 available):* **`DeepSeek-V4.1-Flash`** or **`GLM-5.3`**.
+
+**Winner rule:** Whichever checkpoint wins decisively with **held-out blind readers** on *"Which draft would you keep working on?"* across `script`, `essay`, `report`, and `fiction` **while passing the Dossier Faithfulness audit** becomes the locked **Longhand v1.0 Flagship**.

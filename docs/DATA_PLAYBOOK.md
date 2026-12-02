@@ -1,168 +1,121 @@
-# Longhand — Data Acquisition & Curation Playbook
+# Longhand — Clean-Room Data Acquisition & Curation Playbook
 
-> **Goal:** Acquire, clean, transform, and mix **100% legally clean, Apache-2.0-compatible, human-authored literary data** with zero synthetic target slop—built for a ~200-person open-source collective.
+> **Goal:** Acquire, author, audit, and mix **100% legally clean, 100% human-authored target prose** for our post-training dataset delta—aligned directly to Longhand's production task (**`Research Dossier → Living Human Piece`** across `script`, `essay`, `report`, and `fiction`).
 
----
-
-## 0. Governance Rules (Lock Before Ingesting a Single Byte)
-
-1. **Two-Tier License Boundary:**
-   - **Tier 1 (Zero Copyleft):** Public Domain (PD), `CC0-1.0`, `CC-BY-3.0/4.0`, `Apache-2.0`, `MIT`, `ODC-BY-1.0`. Zero commercial ambiguity.
-   - **Tier 2 (ShareAlike-Permissive — Standard Open-Weights Practice):** `CC-BY-SA-3.0/4.0` (Wikipedia, Wikisource editorial layer, *The Public Domain Review*, SCP Wiki, `databricks-dolly-15k`). Included by most Apache-2.0 open-weight releases (OLMo, SmolLM, Pythia) with full attribution manifests; easily toggled off via `tier == 1` filtering if strict zero-SA policy is desired.
-   - **Hard Banlist (Never Ingest):** Anything `CC-BY-NC*`, `CC-BY-ND*`, non-commercial clickthrough datasets, scraped copyrighted books/screenplays, or shadow libraries.
-2. **The Cardinal Anti-Slop Law:** An LLM may **never** author final creative prose target tokens (`assistant` outputs). LLMs are restricted strictly to:
-   - the **input side** (Instruction Backtranslation),
-   - the **latent planning side** (REER search validated against human target perplexity), or
-   - the **rejected side** (on-policy flat drafts handed to humans for De-Slop Surgery).
+*(Honest scope note: "100% legally clean" governs **Longhand's post-training dataset delta**. Upstream open-weights base models carry undisclosed pretraining corpora; we include `Olmo-3.1-32B-Instruct-SFT` in our bake-off as a disclosed-pretraining control.)*
 
 ---
 
-## 1. Clean-Room Human Corpora: Exact Sources, Traps & Filters
+## 0. Non-Negotiable Data Laws
 
-### 1.1 Public Domain & Historical Books
+1. **The Strict Human-Target Law (Zero Loopholes):** Every token receiving positive SFT loss (`loss_weight > 0`) in our post-training mix MUST be **human-authored**.
+   - **No** frontier-LLM prose targets.
+   - **No** synthetic REER `<think>` plans in v1 (cut from v1 because positive loss on synthetic plans breaks this rule and injects schematic prose).
+   - **No** synthetic chat replay datasets (`personahub_ifdata`, `smol-constraints`, `systemchats`, `Dolci` are excluded from v1 targets; we test `0%` vs. `10%` strictly human-only replay instead).
+   - LLMs are allowed **only** on the *input side* (extracting dry, unstyled Research Dossiers from human texts) or generating *baseline/rejected* drafts for blind comparison.
+2. **Two-Tier License Boundary:**
+   - **Tier 1 (Zero Copyleft):** Verified Public Domain (with explicit jurisdiction tag), `CC0-1.0`, `CC-BY-3.0/4.0`, `Apache-2.0`, `MIT`.
+   - **Tier 2 (`CC-BY-SA-3.0/4.0`, standard open-weights practice):** Wikipedia Featured/Good articles, Wikisource editorial layer, *The Public Domain Review*, SCP Wiki. Tagged `tier: 2` so strict zero-SA builds can filter `tier == 1` in one line.
+   - **Hard Banlist (Never Ingest):** Anything `CC-BY-NC*`, `CC-BY-ND*`, non-commercial clickthrough terms, scraped copyrighted books/Substacks/screenplays, shadow libraries, or datasets whose upstream content lacks a license grant from the authors.
+3. **Strict Split Hygiene:** Keep every **writer, source work, and all derived artifacts** strictly inside the same split (`train` vs. `val` vs. `sealed_test`) so nothing leaks across evaluation boundaries.
 
-| Source / Exact Repo ID | Scale | License | Practical Gotchas & Filtering Rules |
+---
+
+## 1. Clean-Room Human Data Sources (With Legal & Quality Traps Removed)
+
+### 1.1 Contemporary Fiction, Essays, Reporting & Spoken Scripts (Solving the "1925 or NGO Blog" Problem)
+
+| Source Bucket | License | Target Modes | Why It's Gold & Exact Rules |
 | :--- | :--- | :--- | :--- |
-| **Standard Ebooks** (`github.com/standardebooks` + `standardebooks/tools`) | ~1,000+ meticulously proofread works (~100M–150M pristine tokens) | **CC0-1.0** (editorial/formatting) + US PD texts *(note: build scripts are GPLv3; text corpus is PD/CC0)* | **#1 gold-standard literary seed & #1 dedup priority.** Semantic XHTML, modernized typography/quotes, human-proofread, zero OCR noise, zero Gutenberg boilerplate. Parse `.xhtml` + `content.opf` directly; strip `colophon`, `imprint`, `titlepage`, `uncopyright`, `endnotes`. |
-| **`PleIAs/common_corpus`** (esp. `OpenCulture` & **`PleIAs/English-PD`**) | ~2.27T tokens total (`OpenCulture` ~886B–967B) | Public Domain + permissive open licenses (document-level provenance) | **Best bulk clean-room backbone.** Contains PD books, historical newspapers, and Wikisource. Heavy 19th-c. OCR noise mixed in—filter strictly by `language == 'en'`, OCR perplexity band-pass, and our Era/Register classifier to purge almanacs/sermons/legal treatises. |
-| **Fresh Project Gutenberg** (`manu/project_gutenberg` or Gutenberg RDF mirror) | ~70,000+ books | Public Domain | Strip `*** START/END OF PROJECT GUTENBERG ***` boilerplate and deduplicate strictly *beneath* Standard Ebooks. |
-| **TRAP — `deepmind/pg19`** | ~1.98B words | `Apache-2.0` + PD | **SKIP `pg19`.** Two fatal defects: (1) replaces Ofcom-flagged words with literal **`<DW>` tokens** (corrupting literary diction/dialogue), and (2) cuts off **pre-1919**, missing the entire 1920–1930 Modernist revolution. |
-| **LEGAL TRAP — `institutional/institutional-books-1.0`** (Harvard IDI) | 983K volumes (~242B tokens) | Underlying texts PD & metadata `CC0-1.0`, **but IDI Early-Access Terms restrict use to non-commercial / research** | **DO NOT blindly ingest for Apache-2.0 commercial weights** unless Harvard IDI grants explicit written commercial clearance. Pull PD books from Standard Ebooks + Gutenberg + `PleIAs/English-PD` instead. |
+| **Fresh-From-Dossier Collective Originals** *(Contributors writing fresh from Research Dossiers)* | `CC-BY-4.0` / `CC0-1.0` (contributor CLA) | **`script`**, **`essay`**, **`report`**, **`fiction`** | **Highest-leverage contemporary source.** Directly matches production `Dossier → Prose`, covers modern spoken explainer scripts and modern fiction, and has zero copyright ambiguity. Realistic season target: **500–1,500 vetted pieces** (pilot with 15–20 people first). |
+| **Contributors' Pre-Nov-2022 Archived Writing** | `CC-BY-4.0` / `CC0-1.0` (author grant) | `essay`, `script`, `fiction`, `report` | Published blog posts, video scripts, newsletters, and stories with **verifiable pre-Nov-2022 timestamps** (Wayback Machine / Git / blog archives) = cryptographic proof of zero LLM assistance! |
+| **Rights-Reverted Author Backlists** | Direct author `CC-BY` / `CC0` donation | `fiction`, `report`, `essay` | Published authors donating out-of-print or rights-reverted stories/articles under clean open licenses. |
+| **1931–1963 Unrenewed US Public Domain (Pulp SF, Noir & Mid-Century Fiction)** | US Public Domain *(verified unrenewed on Gutenberg)* | `fiction` | Fixes the pre-1930 era gap with punchy, mid-century modern dialogue, pacing, and genre fiction. Tag `pd_scope: "us_only"` and curate by **editor whitelist** (not bulk scrape). |
+| **US Government Public Domain (WPA, NASA, Appellate Opinions)** | US Public Domain (`17 U.S.C. § 105`) | `report`, `script`, `essay`, `fiction` | **WPA Federal Writers' Project life histories** & **NASA oral histories** deliver real, vivid American spoken voice and narrative testimony without ASR transcript noise; landmark **appellate opinions** deliver razor-sharp analytical argument & synthesis. |
+| **Opt-In Approved Interviews & Creator Scripts** | Direct creator `CC-BY` / `CC0` consent | `script`, `report` | Real YouTube/documentary explainer scripts and speaker-approved edited interview transcripts donated by creators in/around the collective. |
+| **Verified `CC0` / `CC-BY` Contemporary Essays** | **Gwern.net** (`CC0`), **Global Voices** (`CC-BY-3.0`), **EFF Deeplinks** (`CC-BY-4.0`), **Our World in Data** (`CC-BY-4.0`), **PLOS / eLife / Distill.pub** perspectives (`CC-BY-4.0`) | `essay`, `report` | Clean contemporary analytical prose. Strip academic methods/tables; keep narrative/synthesis essays only. |
+| **Tier 2 Contemporary (`CC-BY-SA`)** | **Wikipedia Featured (~6.7k) & Good (~40k) Articles** (raw `wikimedia/wikipedia` dump), ***The Public Domain Review*** (`CC-BY-SA-3.0`), **SCP Wiki** (`rating >= +50`, `CC-BY-SA-3.0`) | `report`, `essay`, `fiction` | High-craft contemporary essays, crisp neutral exposition, and modern weird/sci-fi/epistolary fiction. *(Skip `Salesforce/wikitext`—contains `<unk>` and broken `@-@` hyphenation.)* |
 
-#### Defeating Victorian Archaism: The 1900–1930 Modernist Window
-19th-century prose teaches bloated clauses, omniscient moralizing, and *"pray tell"* dialogue. **1900–1930** is the birth of lean, psychological modern prose: spare syntax, hardboiled dialogue, interiority, and subtext.
-- **US Public Domain Day 2026 (Jan 1, 2026):** All works published **≤ 1930** are US Public Domain—unlocking Hemingway (*The Sun Also Rises* 1926, *A Farewell to Arms* 1929), Fitzgerald (*The Great Gatsby* 1925), Woolf (*Mrs Dalloway* 1925, *To the Lighthouse* 1927), Joyce (*Dubliners* 1914, *Ulysses* 1922), Faulkner (*The Sound and the Fury* 1929, *As I Lay Dying* 1930), Dashiell Hammett (*The Maltese Falcon* 1930), Nella Larsen (*Passing* 1929), Agatha Christie (*The Murder at the Vicarage* 1930), Evelyn Waugh (*Vile Bodies* 1930), John Dos Passos (*The 42nd Parallel* 1930), Langston Hughes (*Not Without Laughter* 1930), Katherine Mansfield, Kafka, and Chekhov.
-- **Global vs. US-Only PD Tagging:** In 2026, EU/UK life+70 PD covers authors deceased **≤ 1955** (Woolf, Joyce, Fitzgerald, Orwell, Mansfield, Kafka, Wharton = `pd_scope: "global"`). Authors deceased after 1955 with ≤ 1930 works (Hemingway, Faulkner, Hammett, Christie) are tagged `pd_scope: "us_only"`. Tag every record with `{pub_year, author_death_year, pd_scope}` from `content.opf` / Gutenberg RDF + Wikidata.
-- **Sampling Quotas:** Upsample **1900–1930 prose 4×**, cap **1850–1899** at **≤ 15%** of book tokens, and drop pre-1830 archaic spelling unless explicitly tagged as historical register.
+### 1.2 Curated Public-Domain Literature & Stage Plays (Whitelist Only—No Blind Era Buckets!)
 
-### 1.2 Contemporary Essays, Dialogue & Spoken Cadence
+- **Primary Source: Standard Ebooks** (`github.com/standardebooks`, `CC0-1.0` formatting + US PD texts; *note: build code is GPLv3, text corpus is PD/CC0*). Human-proofread semantic XHTML, zero OCR noise, **#1 deduplication priority** over Gutenberg and `PleIAs/common_corpus`.
+- **Stage Plays for Dialogue Subtext:** Curated PD plays via Standard Ebooks / `wikimedia/wikisource` (Chekhov, Ibsen, Shaw, Wilde, 1920s Eugene O'Neill, Susan Glaspell, Noël Coward).
+- **Two Crucial Safeguards (Fixing Bulk PD Traps):**
+  1. **Editor-Curated Works Whitelist (No Blind Date Quotas):** A blind 1900–1930 date bucket fills with forgotten potboilers and period slurs. Curate an explicit whitelist of high-craft modernists, noir, essays, and plays—and **do NOT 4× upsample** canonical books (4× upsampling over 2–3 epochs causes verbatim regurgitation of *The Great Gatsby*; run an automated regurgitation probe on every checkpoint!).
+  2. **Strict Jurisdiction & Translator Audit:** Never infer global PD solely from author death year:
+     - Example: **George Orwell** (d. 1950) is PD in the EU/UK, **but still under US copyright until 2029–2045** → exclude from US-hosted builds!
+     - Example: **Franz Kafka** in English often carries **translator copyright** (Edwin & Willa Muir) → verify translator PD status explicitly before whitelisting.
+     - Tag every PD work `{pub_year, author_death_year, translator_death_year, pd_scope: "global" | "us_only"}` and maintain a single clear policy: **public global dataset snapshots (`v1.0`) include `pd_scope == "global"` (or explicitly segregated US-only shards with legal notice).**
 
-**Verified Clean Sources:**
-- **Tier 1 (`CC0` / `CC-BY` / PD):**
-  - **Gwern.net** (`CC0-1.0`) — Long-form analytical, literary, and cultural essays with distinct human voice.
-  - **Global Voices** (`CC-BY-3.0`) — International narrative journalism and human-interest essays across diverse voices.
-  - **EFF Deeplinks** (`CC-BY-4.0`) — Sharp contemporary argumentative essays.
-  - **Our World in Data** (`CC-BY-4.0`) — High-clarity explanatory non-fiction (strip data-table boilerplate).
-  - **PLOS / eLife / Distill.pub** (`CC-BY-4.0` via OpenAlex / `common_corpus` OpenScience) — Filter strictly to essays/perspectives/introductions, never methods/stats tables.
-  - **`PleIAs/YouTube-Commons`** (`CC-BY-4.0`, ~30B–45B words, ~71% English) — **Secret weapon for natural spoken dialogue & cadence** (interruptions, rhythm, humor, oral storytelling). Filter strictly to `original_language == 'en'`, drop auto-translated captions, keep interviews/storytelling podcasts/panels via quality classifier, and apply lightweight punctuation restoration without rewriting words.
-  - **PD Stage Plays** (Standard Ebooks + `wikimedia/wikisource` PD subset: Chekhov, Ibsen, Shaw, Wilde, 1920s Eugene O'Neill, Susan Glaspell, Noël Coward) — Pure dramatic subtext and rhythm.
-- **Tier 2 (`CC-BY-SA` — if approved under standard open-weights SA policy):**
-  - **Wikipedia Featured & Good Articles** (raw **`wikimedia/wikipedia`** dump, ~6.7k Featured + ~40k Good articles). *Trap:* Never use tokenized `Salesforce/wikitext` (`<unk>` tokens & broken `@-@` hyphenation).
-  - **`wikimedia/wikisource`** — Historical essays, letters, memoirs, speeches, and plays.
-  - **The Public Domain Review** (`CC-BY-SA-3.0`) — High-craft contemporary cultural/historical essays.
-  - **SCP Wiki** (`CC-BY-SA-3.0`) — Contemporary weird fiction, horror, sci-fi, interviews, epistolary tales (filter to community rating `>= +50`).
+### 1.3 Explicit Legal & Quality Banlist (Sources We Deliberately EXCLUDE)
 
-**Explicit Legal Traps (DO NOT Ingest):**
-- *Aeon* & *The Conversation* (`CC-BY-ND` — No Derivatives)
-- *Works in Progress* (Stripe Press — proprietary copyright)
-- *OpenStax* (`CC-BY-NC-SA-4.0` — NonCommercial)
-- *ProPublica*, *The Markup*, *TED* (`CC-BY-NC-ND`)
-- Cornell Movie-Dialogs / IMSDB / ScriptBase (copyrighted Hollywood screenplays)
-- Free ebooks by Cory Doctorow / Peter Watts / Brandon Sanderson (`CC-BY-NC-*`)
-
-### 1.3 Open Literary Preference & Eval Datasets
-
-| Repo ID | Size | License | Role |
-| :--- | :--- | :--- | :--- |
-| **`SAA-Lab/LitBench-Train`** | 43,827 human pairs (`r/WritingPrompts`) | `MIT` | Auxiliary RM/DPO only (filter upvote margin `>= 3x`, chosen length `>= 400` words, `slop_score < 12`). Never use for SFT. Hold out `LitBench-Test` strictly for eval. |
-| **`m-a-p/Writing-Preference-Bench`** | 1,800 pairs (1,200 EN / 600 ZH; 8 genres) | `Apache-2.0` on HF card | **Held-out eval & RM validation ONLY.** Do not train on it. |
-| **`m-a-p/DeepWriting-20K`** | 20,000 REER trajectories | Audit upstream provenance | Use as algorithmic blueprint; run REER ourselves on our own clean-room human corpus. |
-| **`LiteraryTaste`** | Reader preference pairs | `CC-BY-NC-SA-4.0` | **EXCLUDE from training** (NonCommercial). |
+| Excluded Source | Exact Reason Excluded |
+| :--- | :--- |
+| **`SAA-Lab/LitBench-Train`** | HF repo's MIT label covers code/metadata, **not** Reddit users' story copyrights (card explicitly offers author takedowns). Hold out of public training shards. |
+| **`PleIAs/YouTube-Commons`** | Mostly noisy ASR transcripts (not written dialogue), and an uploader's CC-BY click cannot clear guests reading copyrighted books/articles. Replaced by PD plays + WPA/NASA oral histories + opt-in creator transcripts. |
+| **`institutional/institutional-books-1.0`** *(Harvard IDI)* | Early-Access Terms restrict use to **non-commercial/research** unless Harvard IDI grants written commercial clearance. |
+| **`deepmind/pg19`** | Replaces Ofcom-flagged words with literal **`<DW>` tokens** and cuts off pre-1919. |
+| **`LiteraryTaste` / `no_robots` / OpenStax / Doctorow & Watts ebooks** | `CC-BY-NC*` (NonCommercial). |
+| ***Aeon*, *The Conversation*, *ProPublica*, *TED*** | `CC-BY-ND*` (No Derivatives) or `CC-BY-NC-ND`. |
+| ***Works in Progress*, IMSDB, Cornell Movie-Dialogs** | Proprietary copyrighted works / Hollywood screenplays. |
 
 ---
 
-## 2. Manufacturing SFT & Preference Data Without Synthetic Target Slop
+## 2. Turning Raw Human Writing Into `Research Dossier → Prose` Training Pairs
 
-### 2.1 Pipeline A: Clean-Room Instruction Backtranslation
-Turn 50k–150k human scenes, short stories, essays, and plays ($y$) into `(instruction x, human target y)` pairs using an **open-weights Apache-2.0 model locally** (`Qwen/Qwen3-32B`, `Qwen/Qwen3.8-27B`, or `allenai/Olmo-3-32B` via vLLM) so even input-side generation stays ToS-clean.
+Because Longhand's production job is **taking a verified Research Dossier from an upstream frontier model and writing it up**, reverse-engineering dossiers from great human prose matches production 1-to-1:
 
-1. **Scene-Boundary Chunking:** Split novels on `<section>` / scene breaks (`* * *`) into **600–2,500-word scenes** (and full short stories/essays up to 6,000 words). Never chop mid-paragraph.
-2. **6-Archetype Prompt Taxonomy:**
-   - `brief` (25%): High-level premise + conflict + tone (2–4 sentences).
-   - `outline_to_scene` (20%): 4–6 structural beat bullets → full scene.
-   - `voice_and_constraint` (20%): Explicit POV, tense, pacing, or negative constraints.
-   - `continuation_steering` (15%): Prior 400–800 human words + steering note for the next beat.
-   - `essay_argument` (10%): Thesis, audience, counterargument, rhetorical stance.
-   - `dialogue_drama` (10%): Two-character subtext brief + setting + emotional turn.
-3. **Anti-Leakage & Alignment Filtering (Mandatory):**
-   - **Lexical Leakage Cut:** Reject any recovered prompt $x$ with **>5% 4-gram overlap** against target $y$ (excluding character names in `outline_to_scene`/`continuation_steering`).
-   - **Fulfillment Judge:** Score `(x, y)` 1–5 on *Prompt Naturalness*, *Constraint Satisfaction*, and *Non-Spoiling Spec*. Keep only pairs scoring **≥ 4/5 on all three** (~55–65% yield).
+### Pipeline A: Dry Dossier Extraction (Input-Side Only)
+1. Split whitelisted long works strictly on scene/section boundaries (**600–2,500 words** for scenes; full essays/scripts/short stories up to **6,000 words**).
+2. Use an open-weights model (`Qwen3-32B` / `GLM-5.3-Flash`) strictly on the **input side** to extract a **dry, unstyled `Research Dossier`** matching [rubrics/WHAT_GOOD_MEANS.md](./rubrics/WHAT_GOOD_MEANS.md): `mode`, `style_coordinates`, `verified_facts_and_quotes`, `core_tension_or_thesis`, `caveats`, and optional `beats_and_visuals`.
+3. **Anti-Leakage & Variety Rules:**
+   - **Zero phrasing leakage:** Reject any extracted dossier with **>5% 4-gram overlap** with the human target (excluding exact attributed quotes and proper nouns).
+   - **Vary dossier density:** Mix **60% full Research Dossiers** (matching production handoff), **25% sparse/thin briefs** (3–5 bullets, so the model doesn't collapse on shorter user briefs), and **15% localized surgical-edit pairs** (*"Revise paragraph 4 to cut the throat-clearing without changing the rest"*).
+   - **Compute SFT loss strictly on the human target (`1.0x`), masking the entire dossier input to `0.0x`.**
 
-### 2.2 Pipeline B: REER (Reverse-Engineered Reasoning) Without Slop Bleed
-Instead of distilling synthetic reasoning + synthetic prose from frontier teachers, search for the terse dramaturgical plan $z^*$ that minimizes the teacher-forced perplexity of our **ground-truth human text $y$** under our own base/mid-trained model:
+### Pipeline B: Contributor "Fresh-From-Dossier" Sprints (Zero Structural Slop!)
+We explicitly **do NOT** ask contributors to rewrite AI drafts as our primary SFT data—rewriting an AI draft inherits the AI's underlying beat-sheet skeleton and tidy ending. Instead:
+1. Give **1–2 contributors** a real **Research Dossier** inside the **Dossier Writing Studio** (in-browser editor with revision telemetry—no blind paste!).
+2. Contributors write the finished `script`, `essay`, `report`, or `fiction` **fresh from the dossier without seeing any AI draft**. *(Optional: separately collect an editor's brief critique of a model draft strictly for evaluation diagnostics and rejected-side pairs.)*
+3. **Anti-Domination & Quality Weighting:**
+   - Enforce a **~2% per-contributor token cap** so no single prolific volunteer becomes the house voice.
+   - Do **not** blindly upsample volunteer prose 2–3×; weight volunteer pieces by **blind reader ratings** from held-out readers so genuinely strong writing rises to the top while workshop-grade drafts stay out of Gold.
 
-$$z^* = \arg\min_{z} \text{PPL}_{M_{\text{base}}}(y \mid x, z)$$
-
-**Four Anti-Slop Bleed Guardrails:**
-1. **Telegraph Notes Only:** Hard-cap `<think>` traces at **≤ 250 tokens** of blunt editorial shorthand (*"Stay tight on her hands; don't name the grief. Break cadence with a 4-word line before the door opens."*). Ban essayistic CoT.
-2. **Slop Filter on `<think>` Itself:** Run `slop-forensics` on $z^*$; reject any trace containing meta-slop (`evoke`, `tapestry`, `delve`, `poignant`, `palpable`, `juxtapose`, `nuanced`, `testament`).
-3. **Information-Gain Gate:** Keep only plans that cut conditional target PPL by **≥ 10%** while keeping 5-gram overlap with $y$ **≤ 2%**.
-4. **Loss Weighting & Split:** Weight `<think>` tokens at **`0.25x–0.35x`** and human prose at **`1.0x`**; train **35% `<think>` / 65% direct-prose** so the model writes cleanly even with thinking turned off.
-
-### 2.3 Pipeline C: The "De-Slop Surgery" 3-for-1 Pipeline (200 Contributors)
-**Throughput math:** 200 contributors × 4 surgeries/week × 12 weeks = **9,600 surgeries → 28,800 elite on-policy artifacts**.
-
-1. **Generate On-Policy Flawed Draft ($y_{\text{slop}}$):** Sample a prompt $x$ and generate $y_{\text{slop}}$ from *our own current checkpoint* (on-policy kills our model's exact tics).
-2. **Human Contributor Writes Two Boxes:**
-   - **Box A — Surgical Craft Critique ($c$, 100–250 words):** Specific line-level diagnosis (telling-not-showing, *"not X, but Y"* crutch, generic sensory clichés, flat interchangeable dialogue, unearned lyrical wrap-up).
-   - **Box B — Complete Human Rewrite ($y_{\text{human}}$):** Rewritten from the bone up to fulfill $x$ with authentic voice and surprise.
-3. **Automated 3-for-1 Artifact Emission:**
-   - **Artifact 1 (`sft_gold`):** `(User: x → Assistant: y_human)` at `1.0x` loss (+ 25% formatted as direct draft-rewrite tasks).
-   - **Artifact 2 (`sft_editorial` multi-turn):**
-     - Turn 1: `User(x) → Assistant(y_slop)` — **CRITICAL: mask Turn-1 loss to `0.0`!**
-     - Turn 2: `User("Give a blunt craft critique.") → Assistant(c)` — loss `1.0`.
-     - Turn 3: `User("Rewrite it, fixing every issue you flagged.") → Assistant(y_human)` — loss `1.0`.
-   - **Artifact 3 (`dpo_surgery`):** `{prompt: x, chosen: y_human, rejected: y_slop}` for SimPO/DPO/KTO and RM training.
-4. **QA Gate:** Clickwrap `CC0-1.0`/`CC-BY-4.0` CLA, `slop_score < 10`, UI edit-time sanity check, and double-blind peer review by 2 calibrated Trusted Editors (mean ≥ 4.0/5, zero "reads AI-assisted" flags).
+### Pipeline C: General Replay Policy (Testing 0% vs. 10% Strictly Human Replay)
+- To keep our **100% human-target law** unbroken, we exclude synthetic replay datasets (`tulu-3` synthetic slices, `smoltalk`, `Dolci`).
+- On `GLM-5.3-Flash` (already strongly instruction-tuned), our default hypothesis (**H7**) is **0% general chat replay** (100% pure human `Dossier → Prose` + human surgical edits), tested in Burst #1 against **10% strictly human-written replay** (`OpenAssistant/oasst2` high-quality English turns + human editorial revisions).
 
 ---
 
-## 3. Clean General Instruction Replay Mix (15% SFT Replay Without Slop Bleed)
+## 3. Consistent Target Mixes (No Contradictory Numbers)
 
-Training purely on fiction/essays causes catastrophic forgetting of instruction adherence. Keep **15% general replay**, cherry-picking *structural/constraint* subsets and banning synthetic chat prose:
-
-| Repo ID | License | KEEP (Surgical Subsets) | DROP (Legal Trap or Slop Bleed) |
-| :--- | :--- | :--- | :--- |
-| **`allenai/tulu-3-sft-mixture`** | `ODC-BY-1.0` *(audit `source`!)* | `personahub_ifdata_manual_seed_v3_29980` (IFEval constraints), `flan_v2_converted`, `oasst1_converted`, `tulu_v3.9_table_gpt_5k`, `tulu_v3.9_sciriff_10k`, `coconot_converted` (non-preachy refusals) | **DROP `no_robots_converted` (`CC-BY-NC-4.0`!)**, `tulu_hard_coded_repeated_10`, raw `wildchat_100k` |
-| **`allenai/Dolci-Instruct-SFT-No-Tools`** | `ODC-BY-1.0` | Only verifiable constraints, short factual QA, structured formatting | Drop all open-ended writing, essays, brainstorming, verbose GPT chat |
-| **`HuggingFaceTB/smoltalk` / `smoltalk2`** | `Apache-2.0` | `smol-constraints` (36.2k), `systemchats-30k`, `longalign` (3.7k), `table_gpt_no_think` | Drop `smol-magpie-ultra`, `everyday-conversations`, `openhermes-100k`, `smol-rewrite` |
-| **`OpenAssistant/oasst2`** | `Apache-2.0` | 100% human (`lang == 'en'`, `rank == 0`, `review_result == True`, `quality >= 0.75`) | Drop unreviewed/low-rank branches |
-| **`databricks/databricks-dolly-15k`** | `CC-BY-SA-3.0` *(Tier 2)* | Human `closed_qa`, `information_extraction`, `classification`, `summarization` | Drop `creative_writing` slice; omit if strict Tier-1-only |
-
-**Mandatory 5-Stage Replay De-Slopping Gate:**
-1. Drop **100%** of replay examples classified as fiction, poetry, essays, or roleplay (replay must never teach prose voice).
-2. Strip chatty openers (`Certainly!`, `Great question!`, `Let's delve`), preachy disclaimers (`As an AI`), rigid bold-numbered listicles, and wrap-up clichés (`In conclusion`, `serves as a testament`).
-3. Reject if `slop_score > 12` or `"not-X-but-Y"` density `> 1` per 500 words.
-4. Cap non-constrained QA completions at **≤ 900 tokens**.
-5. Never prepend `"You are a helpful AI assistant"` to literary SFT samples.
+- **Pilot `dataset-v0.1` (Phase 2 — 500–1,000 examples, ~3M–5M train tokens):**
+  - 30% Fresh-from-dossier human originals (pilot 15–20 contributors, across all 4 modes)
+  - 60% Curated clean-room Dossier → Human Prose (balanced across `script`, `essay`, `report`, `fiction`)
+  - 10% Human surgical-edit trajectories (or `0%` vs `10%` `oasst2` replay ablation for H7)
+- **Flagship `dataset-v1.0` (Phase 5 — 10,000–20,000 examples, ~50M–100M train tokens, 2 epochs):**
+  - **500–1,500** top-rated Fresh-From-Dossier human originals + contributor pre-Nov-2022 archives + donated backlists
+  - **8,000–18,000** curated clean-room Dossier → Human Prose across `essay`, `report`, `script`, and curated `fiction` (including 1931–1963 unrenewed PD + WPA/NASA + Standard Ebooks whitelist)
+  - Optional `0%` or `10%` human-only replay (determined by H7 bake-off result)
+  - **No CPT in v1.**
+- **Optional Preference Stage (Phase 6 — ONLY if blind held-out readers beat SFT alone!):**
+  - **2,000–5,000 length-matched, on-policy model-vs-model pairs** ranked by held-out Blind Arena readers (never auto-declaring human rewrites as "Chosen", which teaches superficial length/typography shortcuts!).
 
 ---
 
-## 4. Target Stage-by-Stage Mixes
+## 4. Automated Filtering & Intake Pipeline (`datatrove` + Audits)
 
-- **Stage 1 — Optional Mid-Training / CPT (10B–30B tokens, if starting from Base):** 35% Modernist PD (1900–1930, 4×) · 15% 1850–1899 classics (capped) · 20% contemporary clean essays · 15% filtered `YouTube-Commons` + PD stage plays · 15% high-quality `common_corpus` general replay.
-- **Stage 2 — High-Craft SFT (500–2k for `v0.1` sanity; 50k–150k for `v1.0+`, 1–3 epochs):** 45% Backtranslated human scenes/essays · 20% REER trajectories (`<think>` weighted `0.3x`) · 20% Human De-Slop Surgery (`sft_gold` + `sft_editorial` with Turn-1 masked `0.0x`, upsampled 2–3×) · 15% De-slopped general replay.
-- **Stage 3 — Alignment & Anti-Slop (SimPO/KTO/DPO + FTPO):** 60% on-policy Human De-Slop Surgery pairs · 25% filtered `LitBench-Train` + collective blind A/B pairs · 15% verifiable constraint pairs → followed by **FTPO (`sam-paech/auto-antislop` + `antislop-vllm`)** targeting the checkpoint's top-200 residual slop triggers.
-
----
-
-## 5. Automated Filtering Pipeline & Exact Thresholds
-
-Run stages strictly cheap-to-expensive:
-1. **Structural Parsing & Manifest:** `lxml` / `trafilatura` → Apache Parquet with `{doc_id, sha256, source_repo, license_spdx, tier, pub_year, author_death_year, pd_scope, genre_bucket}`.
+1. **Mandatory Provenance Manifest (Parquet):** Every record carries `{doc_id, sha256, author_or_origin, source_repo, license_spdx, tier, pub_year, author_death_year, translator_death_year, pd_scope, mode, style_coordinates, human_authorship_attestation}`. Missing fields = auto-rejected.
 2. **Heuristic Cleaning (`huggingface/datatrove`):**
-   - `LanguageFilter` (`fasttext` `lid.176.bin`): `en >= 0.85`.
-   - `GopherRepetitionFilter`: standard n-gram caps (`dup_line_frac <= 0.30`, `dup_para_frac <= 0.30`).
-   - `GopherQualityFilter` (adapted for novels): `min_doc_words=150`, `max_doc_words=250_000`, `avg_word_len` 3.2–9.0.
-   - `FineWebQualityFilter`: **Apply ONLY to web essays/transcripts; BYPASS on fiction/plays/poetry** (terse Hemingway dialogue fails `short_lines_ratio`!).
-3. **Priority-Ordered Deduplication (`datatrove` MinHash LSH):** `n_grams=5`, `num_buckets=14`, `hashes_per_bucket=8`, 64-bit hash (~0.75–0.80 Jaccard). Tie-breaker priority: `Standard Ebooks > Human Collective > Curated Wikisource > Clean Gutenberg > PleIAs/English-PD > PleIAs/common_corpus`.
-4. **Perplexity Band-Pass & Neural Classifiers:**
-   - **Band-pass:** Drop OCR garble (`KenLM PPL > 800` / base-LM PPL `> 65`) and repetitive boilerplate (`base-LM PPL < 4.5`).
-   - **`nvidia/quality-classifier-deberta`:** Keep `"High"` on web essays & transcripts.
-   - **`HuggingFaceFW/fineweb-edu-classifier`:** **NEVER run on fiction, plays, or dialogue** (scores great novels `0–1`!). Use `>= 3.0` *strictly* on expository/science/general replay.
-   - **Custom ModernBERT Era/Register Classifier:** Tag `{pre-1850, 1850-1899, 1900-1930, contemporary}` × `{literary-fiction, genre-fiction, essay, drama-dialogue, spoken-transcript, bureaucratic}` to enforce quotas.
-5. **Slop Forensics Gate (`sam-paech/slop-forensics` / `slop-score`):** Human prose baselines at `2–8`. Gates: Replay `<= 12`, REER `<think>` `<= 10`, Human submissions flagged for audit if `> 10`.
-6. **PII, Eval Decontamination & Copyright Canaries:**
-   - Run `datatrove` `PIIFormatter` / `microsoft/presidio` **ONLY on contemporary web/chat/transcripts** (never run NER person-name scrubbing on novels!).
-   - Exact **13-gram** & **50-char** decontamination against all held-out eval sets (`LitBench-Test`, `Writing-Preference-Bench`, EQ-Bench CW prompts, IFEval).
-   - 13-gram **copyright canary audit** on `YouTube-Commons` & contributor uploads (catches pirated audiobooks or plagiarized drafts before training).
+   - `LanguageFilter` (`fasttext` `lid.176.bin`, `en >= 0.85`), `GopherRepetitionFilter`, novel-adapted `GopherQualityFilter` (`min_doc_words=150`, `max_doc_words=250_000`).
+   - **Route `FineWebQualityFilter` ONLY to web essays**—bypass on fiction, scripts, and plays (terse dialogue breaks `short_lines_ratio`).
+   - **NEVER run `fineweb-edu-classifier` on fiction, scripts, or plays** (scores novels `0–1`).
+3. **Priority-Ordered Deduplication (`datatrove` MinHash LSH, 5-gram, ~0.75–0.80 Jaccard):**
+   `Standard Ebooks > Vetted Collective Originals > Curated Wikisource > Clean Gutenberg > PleIAs/common_corpus`
+4. **Diagnostic Slop Audit (Not a Hard Rejection Cutoff!):**
+   - Natural human writing averages ~10.4 on `slop-score` with wide variance—so we do **not** auto-reject human prose at `< 10`.
+   - Use `slop-forensics` strictly as a **diagnostic audit flag** (trigger manual editor review if `slop_score > 15` or abnormal cliché/contrast density) alongside in-browser revision telemetry.
+5. **PII, Eval Decontamination & Regurgitation Checks:**
+   - Restrict `microsoft/presidio` / `datatrove` PII scrubbing strictly to contemporary web/chat slices (**never** run NER person-name scrubbing on fiction/history/reporting).
+   - Exact **13-gram** and **50-char** decontamination against all 300+ Arena dossiers, the sealed holdout set, and `m-a-p/Writing-Preference-Bench` (held-out eval only).
+   - Run an automated **regurgitation probe** on every checkpoint against whitelisted PD classics to verify zero memorization.
