@@ -13,6 +13,7 @@ We build **100% open source end-to-end** (MIT / Apache-2.0 weights, open audited
 ---
 
 ## Read the Full Blueprint
+- **[docs/longhand-training-visual-guide.html](./docs/longhand-training-visual-guide.html)** — Interactive 6-tab visual explainer of the full pipeline, worked `Dossier → Script` example, animated GPU/LoRA simulator, Layer 2 polish demo, Paper #1 judge chart, and plain-English glossary (open locally in any browser).
 - **[rubrics/WHAT_GOOD_MEANS.md](./rubrics/WHAT_GOOD_MEANS.md)** — Reader-outcome definition of good writing, 8 diagnostic craft questions (including Reader-State Tracking & Selection/Proportion), 4 mode laws (`script`, `essay`, `report`, `fiction`), claim-addressable `Research Dossier` schema, reference-passage voice conditioning, and Cold-Reader Blind Arena card.
 - **[ROADMAP.md](./ROADMAP.md)** — Committed **Layer 1 SFT** + gated **Layer 2** per-paragraph faithfulness repair & `ModernBERT-Large` local reranker + **Layer 3** FTPO/flipped-gate v2 RL, **7 falsifiable research hypotheses (H1–H7)**, realistic **GB300 GPU-hour math**, and the 7-phase execution plan.
 - **[docs/BASE_MODELS.md](./docs/BASE_MODELS.md)** — Cloud/GB300 base-model evaluation led by **`zai-org/GLM-5.3-Flash`** (320B-A18B, MIT) plus matched Phase-4 bake-off controls (`Gemma 4 31B Base/-it` + matched-cost selection arm, `Olmo-3.1-32B-Instruct-SFT`), Axolotl `glm5_next` rules, and vLLM serve verification.

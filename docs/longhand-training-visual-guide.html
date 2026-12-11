@@ -1,0 +1,1396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longhand Training Guide</title>
+<style>
+:root{
+  --lh-fg:var(--foreground,#1f1d1a);
+  --lh-muted:var(--muted-foreground,#6b655c);
+  --lh-card:var(--card,#ffffff);
+  --lh-card-fg:var(--card-foreground,#1f1d1a);
+  --lh-sec:var(--secondary,#f3f0ea);
+  --lh-sec-fg:var(--secondary-foreground,#1f1d1a);
+  --lh-border:var(--border,#e2ddd5);
+  --lh-code:var(--code-background,#f4f1ec);
+  --lh-primary:var(--primary,#2563eb);
+  --lh-primary-fg:var(--primary-foreground,#ffffff);
+  --lh-acc:color-mix(in srgb,#c2562a 78%,var(--lh-fg));
+  --lh-acc-s:var(--accent-surface,rgba(180,83,42,0.12));
+  --lh-ok:var(--success,#16a34a);
+  --lh-warn:var(--warning,#d97706);
+  --lh-warn-s:var(--warning-surface,rgba(217,119,6,0.12));
+  --lh-bad:var(--destructive,#dc2626);
+  --lh-bad-s:var(--destructive-surface,rgba(220,38,38,0.12));
+  --lh-info:var(--info,#0284c7);
+  --lh-c1:var(--chart-1,#2563eb);
+  --lh-c2:var(--chart-2,#16a34a);
+  --lh-c3:var(--chart-3,#d97706);
+  --lh-c4:var(--chart-4,#dc2626);
+  --lh-c5:var(--chart-5,#0891b2);
+  --lh-c6:var(--chart-6,#9333ea);
+  --lh-r:var(--radius,10px);
+  --lh-sans:var(--font-sans,system-ui,-apple-system,"Segoe UI",sans-serif);
+  --lh-mono:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace);
+  --lh-ease:cubic-bezier(.22,1,.36,1);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --lh-fg:var(--foreground,#ece8e1);
+    --lh-muted:var(--muted-foreground,#a39d93);
+    --lh-card:var(--card,#1d1c1a);
+    --lh-card-fg:var(--card-foreground,#ece8e1);
+    --lh-sec:var(--secondary,#2a2825);
+    --lh-sec-fg:var(--secondary-foreground,#ece8e1);
+    --lh-border:var(--border,#3a3732);
+    --lh-code:var(--code-background,#24221f);
+    --lh-primary:var(--primary,#60a5fa);
+    --lh-primary-fg:var(--primary-foreground,#0b1220);
+    --lh-c1:var(--chart-1,#60a5fa);
+    --lh-c2:var(--chart-2,#4ade80);
+    --lh-c3:var(--chart-3,#fbbf24);
+    --lh-c4:var(--chart-4,#f87171);
+    --lh-c5:var(--chart-5,#22d3ee);
+    --lh-c6:var(--chart-6,#c084fc);
+    --lh-ok:var(--success,#4ade80);
+    --lh-warn:var(--warning,#fbbf24);
+    --lh-bad:var(--destructive,#f87171);
+    --lh-info:var(--info,#38bdf8);
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{color:var(--lh-fg);font-family:var(--lh-sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.lh{max-width:728px;margin:0 auto}
+.lh h1,.lh h2,.lh h3,.lh h4{margin:0;line-height:1.25;letter-spacing:-0.01em}
+.lh p{margin:0}
+.lh button{font:inherit;color:inherit}
+.mono{font-family:var(--lh-mono)}
+.muted{color:var(--lh-muted)}
+
+/* header */
+.hd{padding:4px 0 16px}
+.eyebrow{font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--lh-acc)}
+.hd h1{font-size:25px;font-weight:700;margin-top:6px}
+.hd p{color:var(--lh-muted);margin-top:6px;font-size:14.5px;max-width:600px}
+
+/* tabs */
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;border:1px solid var(--lh-border);border-radius:calc(var(--lh-r) + 4px);padding:4px;margin-bottom:22px}
+.tab{appearance:none;border:0;background:transparent;border-radius:var(--lh-r);padding:8px 6px;cursor:pointer;font-size:12.5px;font-weight:600;line-height:1.25;color:var(--lh-muted);display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;transition:background .2s,color .2s}
+.tab .tn{font-family:var(--lh-mono);font-size:10.5px;font-weight:500;opacity:.75}
+.tab:hover{color:var(--lh-fg);background:var(--lh-sec)}
+.tab[aria-selected="true"]{background:var(--lh-primary);color:var(--lh-primary-fg)}
+.tab:focus-visible,.lh button:focus-visible,.pn:focus-visible{outline:2px solid var(--lh-c1);outline-offset:2px}
+@media (max-width:600px){.tabs{grid-template-columns:repeat(3,1fr)}}
+
+/* panels */
+.panel{display:none}
+.panel.on{display:block;animation:lhIn .35s var(--lh-ease)}
+@keyframes lhIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ph{margin-bottom:16px}
+.ph h2{font-size:20px;font-weight:700}
+.ph .sub{color:var(--lh-muted);margin-top:6px;font-size:14.5px}
+.h3{font-size:15px;font-weight:700;margin:24px 0 10px}
+.card{background:var(--lh-card);color:var(--lh-card-fg);border:1px solid var(--lh-border);border-radius:var(--lh-r);padding:16px}
+.soft{background:var(--lh-sec);color:var(--lh-sec-fg);border-radius:var(--lh-r);padding:16px}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--lh-muted)}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--lh-border);color:var(--lh-muted);white-space:nowrap;line-height:1.5}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.plain::before{display:none}
+.k-up{color:var(--lh-muted)}
+.k-data{color:var(--lh-c5);border-color:color-mix(in srgb,var(--lh-c5) 40%,transparent)}
+.k-train{color:var(--lh-c1);border-color:color-mix(in srgb,var(--lh-c1) 40%,transparent)}
+.k-gate{color:var(--lh-warn);border-color:color-mix(in srgb,var(--lh-warn) 40%,transparent)}
+.k-eval{color:var(--lh-ok);border-color:color-mix(in srgb,var(--lh-ok) 40%,transparent)}
+.k-bad{color:var(--lh-bad);border-color:color-mix(in srgb,var(--lh-bad) 40%,transparent)}
+.btn{appearance:none;border:1px solid var(--lh-border);background:var(--lh-card);border-radius:calc(var(--lh-r) - 2px);padding:8px 13px;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,opacity .15s,transform .1s}
+.btn:hover:not(:disabled){border-color:var(--lh-muted)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.pri{background:var(--lh-primary);color:var(--lh-primary-fg);border-color:var(--lh-primary)}
+.btn.ghost{background:transparent}
+.seg{display:inline-flex;border:1px solid var(--lh-border);border-radius:calc(var(--lh-r) - 2px);padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{appearance:none;border:0;background:transparent;padding:6px 11px;border-radius:calc(var(--lh-r) - 4px);font-size:13px;font-weight:600;color:var(--lh-muted);cursor:pointer;transition:background .15s,color .15s}
+.seg button[aria-pressed="true"],.seg button[aria-selected="true"]{background:var(--lh-sec);color:var(--lh-fg)}
+.seg.sm button{padding:4px 9px;font-size:12px}
+
+/* ---------- TAB 1 ---------- */
+.pipe{position:relative;min-height:120px}
+.pipe svg{display:block;overflow:visible}
+.pn{cursor:pointer}
+.pn-box{fill:var(--lh-card);stroke:var(--lh-border);stroke-width:1;transition:stroke .2s,fill .2s}
+.pn:hover .pn-box{stroke:var(--lh-muted)}
+.pn.on .pn-box{stroke:var(--lh-c1);stroke-width:2;fill:color-mix(in srgb,var(--lh-c1) 7%,var(--lh-card))}
+.pn-t{font-size:13px;font-weight:700;fill:var(--lh-fg)}
+.pn-s{font-size:11px;fill:var(--lh-muted)}
+.edge{stroke:var(--lh-border);stroke-width:1.6;fill:none}
+.edge.dash{stroke-dasharray:4 4}
+.loopbox{fill:none;stroke:var(--lh-border);stroke-dasharray:4 4}
+.loop-t{font-size:11px;fill:var(--lh-muted)}
+.dot{fill:var(--lh-c1)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 16px;font-size:12px;color:var(--lh-muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.insp-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.insp-head h3{font-size:17px;font-weight:700}
+.insp-grid{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.insp-cell{padding:12px 14px 12px 0;border-top:1px solid var(--lh-border)}
+.insp-cell:nth-child(2n){padding-left:14px;padding-right:0;border-left:1px solid var(--lh-border)}
+.insp-cell p{font-size:14px;margin-top:4px}
+.io{display:flex;flex-direction:column;gap:6px;margin-top:6px;font-size:13.5px}
+.io div{display:grid;grid-template-columns:48px 1fr;gap:6px}
+.io b{font-family:var(--lh-mono);font-size:11px;font-weight:600;color:var(--lh-muted);padding-top:2px}
+#insp{transition:opacity .2s}
+#insp.swap{opacity:.25}
+@media (max-width:560px){.insp-grid{grid-template-columns:1fr}.insp-cell,.insp-cell:nth-child(2n){padding:12px 0;border-left:0}}
+.mech{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mech .card{padding:14px;display:flex;flex-direction:column;gap:6px}
+.mech h4{font-size:13.5px;font-weight:700}
+.mech p{font-size:12.5px;color:var(--lh-muted)}
+.mech .badge{align-self:flex-start;white-space:normal;margin-top:auto}
+.mech .mi{font-family:var(--lh-mono);font-size:10.5px;color:var(--lh-muted)}
+@media (max-width:640px){.mech{grid-template-columns:1fr 1fr}}
+
+/* ---------- TAB 2 ---------- */
+.ex-grid{display:grid;grid-template-columns:minmax(0,0.95fr) minmax(0,1.05fr);gap:16px;align-items:start}
+@media (max-width:640px){.ex-grid{grid-template-columns:1fr}}
+.dz-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.dz-head .mono{font-size:12.5px;font-weight:600}
+.meta{font-family:var(--lh-mono);font-size:11.5px;line-height:1.6;background:var(--lh-code);border-radius:var(--lh-r);padding:16px;margin-bottom:12px;overflow-wrap:anywhere}
+.meta .k{color:var(--lh-acc)}
+.claims{display:flex;flex-direction:column;gap:6px;margin:8px 0 12px}
+.claim{appearance:none;text-align:left;border:1px solid var(--lh-border);background:var(--lh-card);border-radius:calc(var(--lh-r) - 2px);padding:8px 10px;cursor:pointer;display:grid;grid-template-columns:28px 1fr;gap:2px 8px;transition:border-color .15s,background .15s}
+.claim:hover{border-color:var(--lh-muted)}
+.claim[aria-pressed="true"]{border-color:var(--lh-c1);background:color-mix(in srgb,var(--lh-c1) 8%,var(--lh-card))}
+.claim .cid{font-family:var(--lh-mono);font-size:12px;font-weight:700;color:var(--lh-c1);padding-top:1px}
+.claim .ct{font-size:12.5px;line-height:1.4}
+.claim .cb{grid-column:2;display:flex;gap:5px;flex-wrap:wrap;margin-top:3px}
+.claim .badge{font-size:10px;padding:0 6px}
+.vref{margin:8px 0 0;padding:12px 14px;border-left:3px solid var(--lh-acc);font-size:13px;color:var(--lh-muted);background:var(--lh-acc-s);border-radius:0 var(--lh-r) var(--lh-r) 0}
+.out .seg{margin-bottom:10px}
+.cstat{font-size:12.5px;min-height:38px;padding:8px 12px;border-radius:calc(var(--lh-r) - 2px);border:1px dashed var(--lh-border);color:var(--lh-muted);margin-bottom:12px;transition:border-color .2s,color .2s}
+.cstat.live{border-style:solid;border-color:color-mix(in srgb,var(--lh-c1) 50%,transparent);color:var(--lh-fg)}
+.cstat b{font-family:var(--lh-mono);color:var(--lh-c1)}
+.view{display:none}
+.view.on{display:block;animation:lhIn .3s var(--lh-ease)}
+.txt p{font-size:14.5px;line-height:1.7;margin-bottom:10px}
+.txt .cl{transition:opacity .2s,box-shadow .2s;border-radius:4px}
+.txt.sel .cl{opacity:.35}
+.txt.sel .cl.hit{opacity:1;box-shadow:0 0 0 2px var(--lh-c1)}
+.ann{padding:1px 2px;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ann.bad{background:var(--lh-bad-s);border-bottom:2px solid var(--lh-bad)}
+.ann.good{background:color-mix(in srgb,var(--lh-ok) 13%,transparent);border-bottom:2px solid var(--lh-ok)}
+.used{border-bottom:1.5px dotted var(--lh-muted)}
+.nn{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;font-size:10px;font-weight:700;vertical-align:2px;margin-left:2px;color:var(--lh-primary-fg)}
+.nn.bad{background:var(--lh-bad)}
+.nn.good{background:var(--lh-ok)}
+.skipmark{display:inline-flex;gap:6px;align-items:center;font-size:12px;padding:3px 9px;border:1px dashed var(--lh-ok);color:var(--lh-ok);border-radius:999px;margin:2px 0 10px}
+.notes{list-style:none;margin:6px 0 0;padding:12px 0 0;border-top:1px solid var(--lh-border);display:flex;flex-direction:column;gap:8px}
+.notes li{display:grid;grid-template-columns:20px 1fr;gap:8px;font-size:12.5px;line-height:1.45}
+.notes li .nn{margin:1px 0 0}
+.notes b{font-weight:700}
+.tokwrap{display:flex;flex-wrap:wrap;gap:3px;font-family:var(--lh-mono);font-size:11px;line-height:1.3;background:var(--lh-code);padding:16px;border-radius:var(--lh-r)}
+.tk{padding:2px 4px;border-radius:4px;border:1px solid transparent;opacity:0;animation:tkIn .35s var(--lh-ease) forwards}
+@keyframes tkIn{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.tk.m0{color:var(--lh-muted);border:1px dashed var(--lh-border)}
+.tk.m0.tpl{color:var(--lh-c6)}
+.tk.m1{background:color-mix(in srgb,var(--lh-c1) 16%,transparent);border-color:color-mix(in srgb,var(--lh-c1) 45%,transparent);color:var(--lh-fg);font-weight:600}
+.masklegend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:10px 0}
+.masklegend span{display:inline-flex;align-items:center;gap:6px}
+.masklegend i{width:22px;height:12px;border-radius:3px;display:inline-block}
+.rawline{font-family:var(--lh-mono);font-size:11px;color:var(--lh-muted);overflow-wrap:anywhere;margin-bottom:10px;line-height:1.5}
+.yaml{font-family:var(--lh-mono);font-size:11.5px;background:var(--lh-code);padding:16px;border-radius:var(--lh-r);margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.stat{font-size:12.5px;color:var(--lh-muted)}
+.stat b{color:var(--lh-fg)}
+
+/* ---------- TAB 3 ---------- */
+.gctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.steps{display:flex;gap:4px;flex-wrap:wrap}
+.steps button{appearance:none;border:1px solid var(--lh-border);background:var(--lh-card);border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--lh-muted);transition:all .2s}
+.steps button[aria-current="step"]{background:var(--lh-fg);color:var(--lh-card);border-color:var(--lh-fg)}
+.gprog{flex:1;min-width:80px;height:3px;background:var(--lh-sec);border-radius:3px;overflow:hidden}
+.gprog i{display:block;height:100%;width:0;background:var(--lh-c1)}
+.stage{min-height:470px;position:relative}
+.step{display:none}
+.step.on{display:block;animation:lhIn .35s var(--lh-ease)}
+.st-h{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.st-n{font-family:var(--lh-mono);font-size:11.5px;color:var(--lh-c1);font-weight:600}
+.st-h h3{font-size:17px;font-weight:700}
+.step > p{font-size:14px;color:var(--lh-muted);margin-bottom:12px}
+.sentence{font-size:13.5px;padding:12px 14px;border-radius:var(--lh-r);background:var(--lh-code);margin-bottom:12px;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+.chip{display:inline-flex;flex-direction:column;align-items:center;padding:4px 7px;border-radius:7px;border:1px solid color-mix(in srgb,var(--lh-c1) 40%,transparent);background:color-mix(in srgb,var(--lh-c1) 9%,transparent);opacity:0;animation:chipIn .4s var(--lh-ease) forwards}
+.chip b{font-family:var(--lh-mono);font-size:12px;font-weight:600;white-space:pre}
+.chip b .sp{color:var(--lh-muted);font-weight:400}
+.chip i{font-style:normal;font-family:var(--lh-mono);font-size:9.5px;color:var(--lh-muted)}
+@keyframes chipIn{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.facts div{font-size:12px;color:var(--lh-muted);border-top:2px solid var(--lh-border);padding-top:8px}
+.facts b{display:block;font-size:17px;color:var(--lh-fg)}
+@media (max-width:520px){.facts{grid-template-columns:1fr}}
+.probs{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.pr{display:grid;grid-template-columns:92px 1fr 52px;align-items:center;gap:10px;font-size:13px}
+.pr .w{font-family:var(--lh-mono);font-weight:600}
+.pr .tr{height:16px;background:var(--lh-sec);border-radius:4px;overflow:hidden}
+.pr .br{height:100%;width:0;min-width:2px;background:var(--lh-muted);border-radius:4px;transition:width .9s var(--lh-ease)}
+.pr.tgt .w{color:var(--lh-c1)}
+.pr.tgt .br{background:var(--lh-c1)}
+.pr .pv{font-family:var(--lh-mono);font-size:12px;text-align:right}
+.pr .tag{font-size:10.5px;color:var(--lh-c1);font-weight:600;display:block;font-family:var(--lh-sans)}
+.notrans .br,.notrans .lfill{transition:none!important}
+.loss{border:1px solid var(--lh-border);border-radius:var(--lh-r);padding:12px 14px}
+.loss-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;font-weight:600}
+.loss-v{font-family:var(--lh-mono);font-size:20px;font-weight:700}
+.lmeter{height:10px;background:var(--lh-sec);border-radius:5px;overflow:hidden;margin:8px 0 6px}
+.lfill{height:100%;width:0;border-radius:5px;background:var(--lh-bad);transition:width 1s var(--lh-ease),background .6s}
+.lfill.low{background:var(--lh-ok)}
+.loss p{font-size:12.5px;color:var(--lh-muted)}
+.lora{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;align-items:stretch}
+@media (max-width:560px){.lora{grid-template-columns:1fr}}
+.frozen{border:1px solid var(--lh-border);border-radius:var(--lh-r);padding:16px;background:repeating-linear-gradient(-45deg,transparent 0 9px,color-mix(in srgb,var(--lh-muted) 7%,transparent) 9px 10px)}
+.fz-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.fz-top svg{flex:none}
+.fz-top b{display:block;font-size:14px}
+.fz-top span{font-size:12px;color:var(--lh-muted)}
+.mods{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px}
+.mods li{font-size:12px;padding:8px 10px;border-radius:7px;background:var(--lh-card);border:1px solid var(--lh-border);display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.mods li code{font-family:var(--lh-mono);font-size:10.5px;color:var(--lh-muted);display:block;margin-top:2px;overflow-wrap:anywhere}
+.mods li em{font-style:normal;font-size:10.5px;font-weight:700;white-space:nowrap;padding:1px 7px;border-radius:999px}
+.mods .m-tgt{border-color:color-mix(in srgb,var(--lh-c1) 45%,transparent)}
+.mods .m-tgt em{color:var(--lh-c1);background:color-mix(in srgb,var(--lh-c1) 12%,transparent)}
+.mods .m-lock{opacity:.85}
+.mods .m-lock em{color:var(--lh-bad);background:var(--lh-bad-s)}
+.adapter{border:2px solid var(--lh-c1);border-radius:var(--lh-r);padding:16px;display:flex;flex-direction:column;gap:8px;position:relative;background:color-mix(in srgb,var(--lh-c1) 6%,var(--lh-card))}
+.step.on .adapter{animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--lh-c1) 0%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--lh-c1) 18%,transparent)}}
+.adapter b{font-size:14px}
+.adapter .eq{font-family:var(--lh-mono);font-size:12px;padding:8px 10px;background:var(--lh-code);border-radius:7px;overflow-wrap:anywhere}
+.adapter p{font-size:12.5px;color:var(--lh-muted)}
+.mat rect.m{fill:color-mix(in srgb,var(--lh-c1) 22%,transparent);stroke:var(--lh-c1);stroke-width:1.2}
+.mat text{font-size:11px;fill:var(--lh-fg);font-family:var(--lh-mono)}
+.mat .flow{stroke:var(--lh-c1);stroke-width:1.5;stroke-dasharray:3 4;fill:none;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.epochs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.ep{border:1px solid var(--lh-border);border-radius:8px;padding:8px 10px;font-size:12.5px;font-weight:700}
+.ep small{display:block;font-weight:400;color:var(--lh-muted);font-size:11.5px}
+.ep.ok{border-color:var(--lh-ok);background:color-mix(in srgb,var(--lh-ok) 10%,transparent)}
+.ep.ok small{color:var(--lh-fg)}
+.ep.bad{border-style:dashed;color:var(--lh-bad)}
+.warnbox{background:var(--lh-warn-s);border-radius:var(--lh-r);padding:16px;font-size:13px}
+.warnbox b{color:var(--lh-warn)}
+.wall{margin-top:16px}
+.wall-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.wall-h h3{font-size:15px;font-weight:700}
+.wsub{font-size:12.5px;color:var(--lh-muted);margin:4px 0 12px}
+.wrow{display:grid;grid-template-columns:150px 1fr 96px;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--lh-border)}
+.wrow .wl{font-size:13px;font-weight:700;line-height:1.3}
+.wrow .wl small{display:block;font-weight:400;font-size:11px;color:var(--lh-muted)}
+.wtrack{height:14px;background:var(--lh-sec);border-radius:4px;position:relative;overflow:hidden}
+.wmin,.wmax{position:absolute;left:0;top:0;bottom:0;border-radius:4px;transition:width .9s var(--lh-ease);width:0}
+.wmax{background:color-mix(in srgb,var(--lh-c1) 30%,transparent)}
+.wmin{background:var(--lh-c1)}
+.wv{font-family:var(--lh-mono);font-size:12px;text-align:right}
+.foot{font-size:12px;color:var(--lh-muted);margin-top:10px}
+@media (max-width:520px){.wrow{grid-template-columns:1fr 84px}.wrow .wtrack{grid-column:1 / -1;grid-row:2}}
+
+/* ---------- TAB 4 ---------- */
+.layers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media (max-width:620px){.layers{grid-template-columns:1fr}}
+.layer{display:flex;flex-direction:column;gap:6px;border-top:3px solid var(--lc,var(--lh-c1))}
+.layer .ln{font-family:var(--lh-mono);font-size:11px;color:var(--lh-muted)}
+.layer h4{font-size:14.5px;font-weight:700}
+.layer p{font-size:12.5px;color:var(--lh-muted)}
+.layer .badge{align-self:flex-start;margin-top:auto;white-space:normal}
+.flip{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.flip > div{border-radius:var(--lh-r);padding:16px;font-size:12.5px}
+.flip .no{background:var(--lh-bad-s)}
+.flip .yes{background:color-mix(in srgb,var(--lh-ok) 12%,transparent)}
+.flip b{display:block;font-size:13px;margin-bottom:3px}
+@media (max-width:520px){.flip{grid-template-columns:1fr}}
+.demo{margin-top:18px}
+.demo-h{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.demo-h h3{font-size:15px;font-weight:700}
+.dbtns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.dstat{font-size:13px;color:var(--lh-muted);min-height:40px;margin-bottom:8px;padding:8px 12px;border-radius:8px;background:var(--lh-sec)}
+.dstat b{color:var(--lh-fg)}
+.paras{display:flex;flex-direction:column;gap:6px}
+.para{display:grid;grid-template-columns:30px 1fr 96px;gap:10px;align-items:start;padding:10px 12px;border:1px solid var(--lh-border);border-radius:9px;position:relative;overflow:hidden;transition:border-color .3s,background .3s}
+.para .pl{font-family:var(--lh-mono);font-size:12px;font-weight:700;color:var(--lh-muted);padding-top:2px}
+.para .ptx{font-size:13.5px;line-height:1.55;transition:opacity .35s}
+.para .ptx.fade{opacity:0}
+.para .pflag{display:block;font-size:11.5px;font-weight:600;margin-top:5px}
+.para .psc{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-top:2px}
+.psc .pv{font-family:var(--lh-mono);font-size:14px;font-weight:700;min-height:20px}
+.psc .ptrack{width:100%;height:6px;background:var(--lh-sec);border-radius:3px;overflow:hidden}
+.psc .pbar{height:100%;width:0;background:var(--lh-c1);border-radius:3px;transition:width .8s var(--lh-ease),background .3s}
+.para.scan::after{content:"";position:absolute;top:0;bottom:0;left:-30%;width:30%;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--lh-c1) 18%,transparent),transparent);animation:scan .6s linear}
+@keyframes scan{to{left:100%}}
+.para.pass{border-color:color-mix(in srgb,var(--lh-ok) 45%,transparent)}
+.para.pass .pflag{color:var(--lh-ok)}
+.para.fail{border-color:var(--lh-bad);background:var(--lh-bad-s);animation:flash .5s 2}
+@keyframes flash{50%{background:color-mix(in srgb,var(--lh-bad) 25%,transparent)}}
+.para.fail .pflag{color:var(--lh-bad)}
+.para.fixed{border-color:var(--lh-warn);background:var(--lh-warn-s)}
+.para.fixed .pflag{color:var(--lh-warn)}
+.para.weak{border-color:var(--lh-warn)}
+.para.weak .pbar{background:var(--lh-warn)}
+.para.won{border-color:var(--lh-ok);background:color-mix(in srgb,var(--lh-ok) 9%,transparent)}
+.para.won .pbar{background:var(--lh-ok)}
+mark{background:none;color:inherit;padding:0 2px;border-radius:3px}
+mark.bad{background:var(--lh-bad-s);color:var(--lh-bad);font-weight:700;text-decoration:line-through;text-decoration-color:transparent;transition:text-decoration-color .3s}
+mark.bad.strike{text-decoration-color:var(--lh-bad)}
+mark.fix{background:var(--lh-warn-s);color:var(--lh-warn);font-weight:700}
+.rew{margin-top:12px;border:1px dashed var(--lh-warn);border-radius:var(--lh-r);padding:16px}
+.rew[hidden],.cost[hidden],.reveal[hidden]{display:none}
+.rew-h{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
+.rew-h b{font-size:13.5px}
+.rew-h span{font-size:12px;color:var(--lh-muted)}
+.cand{display:grid;grid-template-columns:22px 1fr 64px;gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--lh-border);opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s var(--lh-ease)}
+.cand.in{opacity:1;transform:none}
+.cand .cn{font-family:var(--lh-mono);font-size:11.5px;color:var(--lh-muted);padding-top:1px}
+.cand .ctx{font-size:12.5px;line-height:1.5}
+.cand .ctx small{display:block;color:var(--lh-ok);font-size:11px;font-weight:600;margin-top:2px}
+.cand .cs{font-family:var(--lh-mono);font-size:13px;font-weight:700;text-align:right}
+.cand .cs small{display:block;font-size:10.5px;font-weight:500;color:var(--lh-muted)}
+.cand.win{background:color-mix(in srgb,var(--lh-ok) 10%,transparent);border-radius:8px;border-top-color:transparent;padding:8px}
+.cand.win .cs{color:var(--lh-ok)}
+.cand.lose{opacity:.5}
+.cost{margin-top:12px}
+.cost .crow{display:grid;grid-template-columns:150px 1fr 46px;gap:10px;align-items:center;font-size:12.5px;margin-top:6px}
+.cost .ctrack{height:12px;background:var(--lh-sec);border-radius:4px;overflow:hidden}
+.cost .cbar{height:100%;width:0;border-radius:4px;transition:width 1s var(--lh-ease)}
+.cost .cv{font-family:var(--lh-mono);font-weight:700;text-align:right}
+@media (max-width:520px){.para{grid-template-columns:24px 1fr 64px;padding:10px}.cost .crow{grid-template-columns:110px 1fr 40px}}
+
+/* ---------- TAB 5 ---------- */
+.chart{min-height:230px}
+.chart svg{display:block}
+.ch-lbl{font-size:12.5px;font-weight:600;fill:var(--lh-fg)}
+.ch-sub{font-size:10.5px;fill:var(--lh-muted)}
+.ch-val{font-size:12px;font-weight:700;fill:var(--lh-fg);font-family:var(--lh-mono)}
+.ch-tick{font-size:10.5px;fill:var(--lh-muted);font-family:var(--lh-mono)}
+.ch-grid{stroke:var(--lh-border);stroke-width:1}
+.ch-coin{stroke:var(--lh-bad);stroke-width:1.5;stroke-dasharray:5 4}
+.ch-coin-t{font-size:10.5px;fill:var(--lh-bad);font-weight:600}
+.ch-bar{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);transition:transform 1s var(--lh-ease)}
+.chart.go .ch-bar{transform:scaleX(1)}
+.ch-bar.p{fill:var(--lh-muted);opacity:.55}
+.ch-bar.t{fill:var(--lh-ok)}
+.cap{font-size:12.5px;color:var(--lh-muted);margin-top:8px}
+.split{display:grid;grid-template-columns:1fr 34px 1fr;gap:0;align-items:stretch;margin-top:10px}
+.split .card{display:flex;flex-direction:column;gap:8px}
+.split h4{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.split ul{margin:0;padding-left:16px;font-size:12.5px;color:var(--lh-muted);display:flex;flex-direction:column;gap:3px}
+.split .see{font-size:12px;font-weight:700;padding:5px 9px;border-radius:7px;align-self:flex-start}
+.see.y{background:color-mix(in srgb,var(--lh-info) 14%,transparent);color:var(--lh-info)}
+.see.n{background:var(--lh-bad-s);color:var(--lh-bad)}
+.wallv{display:flex;align-items:center;justify-content:center;position:relative}
+.wallv::before{content:"";position:absolute;top:6px;bottom:6px;left:50%;border-left:2px dashed var(--lh-border)}
+.wallv span{position:relative;writing-mode:vertical-rl;transform:rotate(180deg);font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lh-muted);background:var(--lh-card);padding:6px 0;border-radius:4px}
+@media (max-width:560px){.split{grid-template-columns:1fr}.wallv{height:30px}.wallv::before{top:50%;bottom:auto;left:6px;right:6px;border-left:0;border-top:2px dashed var(--lh-border)}.wallv span{writing-mode:horizontal-tb;transform:none;padding:0 8px}}
+.pools{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.pools div{font-size:12px;border-top:2px solid var(--pc);padding-top:6px;color:var(--lh-muted)}
+.pools b{display:block;color:var(--lh-fg);font-size:12.5px}
+@media (max-width:520px){.pools{grid-template-columns:1fr}}
+.arena{margin-top:18px}
+.ar-h{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.ar-h h3{font-size:16px;font-weight:700}
+.ar-ctx{font-size:12px;font-family:var(--lh-mono);background:var(--lh-code);border-radius:var(--lh-r);padding:16px;line-height:1.6;overflow-wrap:anywhere;margin-bottom:10px}
+.ar-ctx .k{color:var(--lh-acc)}
+.ar-ctx .no{color:var(--lh-bad)}
+.ar-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.drafts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.drafts{grid-template-columns:1fr}}
+.draft{border:1px solid var(--lh-border);border-radius:var(--lh-r);padding:12px;transition:border-color .2s}
+.draft.picked{border-color:var(--lh-c1);border-width:2px;padding:11px}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px}
+.dh b{font-size:13.5px}
+.dh .who{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px}
+.who.h{background:color-mix(in srgb,var(--lh-ok) 14%,transparent);color:var(--lh-ok)}
+.who.m{background:var(--lh-sec);color:var(--lh-muted)}
+.play{appearance:none;border:1px solid var(--lh-border);background:transparent;border-radius:999px;font-size:11.5px;font-weight:600;padding:3px 10px;cursor:pointer}
+.tts{height:3px;background:var(--lh-sec);border-radius:2px;margin-bottom:8px;overflow:hidden}
+.tts i{display:block;height:100%;width:0;background:var(--lh-c1)}
+.dtext{font-size:13.5px;line-height:1.6}
+.sn{cursor:pointer;border-radius:3px;transition:background .2s,filter .3s,color .2s;padding:0 1px}
+.sn:hover{background:var(--lh-sec)}
+.sn.flag{background:var(--lh-warn-s);box-shadow:inset 0 -2px 0 var(--lh-warn)}
+.sn.speak{background:color-mix(in srgb,var(--lh-c1) 16%,transparent);filter:none!important}
+.listen .sn{filter:blur(4px)}
+.listen .sn.flag{filter:blur(2px)}
+.sn .crowd{display:inline-block;font-size:10px;font-weight:700;font-family:var(--lh-mono);color:var(--lh-bad);margin-left:3px;vertical-align:1px}
+.hint{font-size:12.5px;color:var(--lh-muted);margin:10px 0}
+.hint b{color:var(--lh-warn)}
+.votes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+@media (max-width:520px){.votes{grid-template-columns:1fr 1fr}}
+.votes .btn[aria-pressed="true"]{background:var(--lh-primary);color:var(--lh-primary-fg);border-color:var(--lh-primary)}
+.reveal{margin-top:12px;background:var(--lh-sec);border-radius:var(--lh-r);padding:16px;font-size:13px;display:flex;flex-direction:column;gap:6px;animation:lhIn .35s var(--lh-ease)}
+.reveal b{font-weight:700}
+
+/* ---------- TAB 6 ---------- */
+.gtools{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.gsearch{width:100%;font:inherit;font-size:14px;padding:10px 14px;border-radius:var(--lh-r);border:1px solid var(--lh-border);background:var(--lh-card);color:var(--lh-fg);outline:none;transition:border-color .2s}
+.gsearch:focus{border-color:var(--lh-c1)}
+.gsearch::placeholder{color:var(--lh-muted)}
+.gpills{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{appearance:none;border:1px solid var(--lh-border);background:transparent;border-radius:999px;padding:4px 12px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--lh-muted);transition:all .15s}
+.pill[aria-pressed="true"]{background:var(--lh-fg);color:var(--lh-card);border-color:var(--lh-fg)}
+.gpills .sp{flex:1}
+.gcount{font-size:12px;color:var(--lh-muted)}
+.ggrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}
+@media (max-width:560px){.ggrid{grid-template-columns:1fr}}
+.term{appearance:none;text-align:left;width:100%;display:block;cursor:pointer;background:var(--lh-card);border:1px solid var(--lh-border);border-radius:var(--lh-r);padding:12px 14px;transition:border-color .15s}
+.term:hover{border-color:var(--lh-muted)}
+.term-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.term-h b{font-size:14px}
+.term-h .cat{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--tc)}
+.term .mean{font-size:12.5px;color:var(--lh-muted);margin-top:4px;line-height:1.45}
+.term .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s var(--lh-ease)}
+.term .more > div{overflow:hidden}
+.term.open .more{grid-template-rows:1fr}
+.term .row{font-size:12.5px;line-height:1.45;margin-top:8px;padding-top:8px;border-top:1px solid var(--lh-border)}
+.term .row .lbl{display:block;margin-bottom:1px}
+.term .chev{font-size:11px;color:var(--lh-muted);transition:transform .25s}
+.term.open .chev{transform:rotate(180deg)}
+.term mark{background:color-mix(in srgb,var(--lh-warn) 30%,transparent);color:inherit;padding:0}
+.gempty{font-size:13.5px;color:var(--lh-muted);padding:20px 0;text-align:center}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="lh" id="lh">
+  <header class="hd">
+    <div class="eyebrow">Longhand · v3 blueprint · visual guide</div>
+    <h1>How Longhand learns to write like a person</h1>
+    <p>The whole training pipeline, for someone who has never trained a language model. Each tab is interactive: click the stages, claims, and buttons.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Guide sections">
+    <button class="tab" role="tab" id="t-big" data-tab="big" aria-controls="p-big" aria-selected="true"><span class="tn">01</span>Big Picture</button>
+    <button class="tab" role="tab" id="t-ex" data-tab="ex" aria-controls="p-ex" aria-selected="false" tabindex="-1"><span class="tn">02</span>Worked Example</button>
+    <button class="tab" role="tab" id="t-gpu" data-tab="gpu" aria-controls="p-gpu" aria-selected="false" tabindex="-1"><span class="tn">03</span>Inside the GPU</button>
+    <button class="tab" role="tab" id="t-layers" data-tab="layers" aria-controls="p-layers" aria-selected="false" tabindex="-1"><span class="tn">04</span>3 Layers &amp; Polish</button>
+    <button class="tab" role="tab" id="t-eval" data-tab="eval" aria-controls="p-eval" aria-selected="false" tabindex="-1"><span class="tn">05</span>Eval &amp; Arena</button>
+    <button class="tab" role="tab" id="t-gloss" data-tab="gloss" aria-controls="p-gloss" aria-selected="false" tabindex="-1"><span class="tn">06</span>Glossary</button>
+  </div>
+
+  <!-- ================= TAB 1 ================= -->
+  <section class="panel on" id="p-big" role="tabpanel" aria-labelledby="t-big">
+    <div class="ph">
+      <h2>One piece of writing, start to finish</h2>
+      <p class="sub">Longhand splits writing into two jobs. A frontier model does the research. Longhand, the model we train, does the writing. Then checkers and real readers decide if it's any good. Click a stage.</p>
+    </div>
+    <div class="pipe" id="pipe" aria-label="Pipeline diagram"></div>
+    <div class="legend">
+      <span><i style="background:var(--lh-muted)"></i>Upstream, not trained by us</span>
+      <span><i style="background:var(--lh-c5)"></i>Data contract</span>
+      <span><i style="background:var(--lh-c1)"></i>The model we train</span>
+      <span><i style="background:var(--lh-warn)"></i>Layer 2 · gated experiment</span>
+      <span><i style="background:var(--lh-ok)"></i>Evaluation</span>
+    </div>
+    <div class="card" id="insp" aria-live="polite"></div>
+
+    <h3 class="h3">The 4 ways a model can learn, and which ones Longhand uses</h3>
+    <div class="mech">
+      <div class="card"><span class="mi">01</span><h4>Pretraining</h4><p>Read a whole library and learn to predict the next word. Builds general language skill.</p><span class="badge k-up">Inherited from GLM-5.3-Flash · no CPT in v1</span></div>
+      <div class="card"><span class="mi">02</span><h4>SFT</h4><p>Copy out master pieces, with the brief beside you, until you write like them.</p><span class="badge k-train">Layer 1 · committed v1</span></div>
+      <div class="card"><span class="mi">03</span><h4>Offline preference: SimPO / FTPO</h4><p>Study pairs: "this phrasing, not that one." No live judge.</p><span class="badge k-gate">Layer 3a · surgical FTPO, optional v1.1</span></div>
+      <div class="card"><span class="mi">04</span><h4>Online RL: GRPO</h4><p>Write live, get scored by a judge, lean toward what scored well. Repeat.</p><span class="badge k-bad">Layer 3b · v2 only, flipped gate</span></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 2 ================= -->
+  <section class="panel" id="p-ex" role="tabpanel" aria-labelledby="t-ex">
+    <div class="ph">
+      <h2>Dossier in, script out</h2>
+      <p class="sub">A 10-minute explainer video: why can a small plane carry a parachute for the whole airplane when a Boeing 737 can't? Click a claim on the left to see where it lands on the right, or where it was deliberately left out.</p>
+    </div>
+    <div class="ex-grid">
+      <div class="card">
+        <div class="dz-head"><span class="mono">research_dossier.yaml</span><span class="badge plain">illustrative, simplified</span></div>
+        <div class="meta"><span class="k">mode:</span> script<br><span class="k">audience:</span> "Smart general viewer, zero aviation jargon"<br><span class="k">purpose:</span> "Why an SR22 can carry a whole-plane parachute and a 737 can't"<br><span class="k">runtime_minutes:</span> 10<br><span class="k">style:</span> spare · warm · spoken · propulsive<br><span class="k">allowed_analogies:</span> "SR22 ≈ a mid-size car's weight"</div>
+        <div class="lbl">claims · click one</div>
+        <div class="claims" id="claims"></div>
+        <div class="lbl">voice_reference_passage</div>
+        <blockquote class="vref">"You don't need to know how a jet engine works to fly in one. But it helps to know what the pilots are worried about, and it's usually not what you'd guess."</blockquote>
+      </div>
+      <div class="out">
+        <div class="seg" role="tablist" aria-label="Output view">
+          <button role="tab" data-view="slop" aria-selected="false">Stock AI Slop</button>
+          <button role="tab" data-view="human" aria-selected="true">Longhand Human Target</button>
+          <button role="tab" data-view="jsonl" aria-selected="false">Raw .jsonl + Loss Mask</button>
+        </div>
+        <div class="cstat" id="cstat">Pick a claim (C1–C6) to trace it through this draft.</div>
+
+        <div class="view" id="v-slop">
+          <div class="txt" id="txt-slop">
+            <p><span class="cl ann bad">Buckle up, aviation fans, because today we're diving deep into one of the most fascinating questions in the sky!</span><span class="nn bad">1</span> <span class="cl" data-claim="C1">The Cirrus SR22's <span class="ann bad">CAPS system</span><span class="nn bad">5</span> <span class="ann bad">is a testament to human ingenuity and the relentless pursuit of safety.</span><span class="nn bad">2</span></span></p>
+            <p><span class="cl ann bad" data-claim="C6">Did you know that way back in 1912, a daredevil leapt from an airplane with a silk parachute?</span><span class="nn bad">3</span> Fast forward to today, and <span class="cl used" data-claim="C5">the SR22 boasts a rocket-deployed chute.</span></p>
+            <p>So why doesn't a Boeing 737 have one? <span class="cl ann bad" data-claim="C4">Simple: it would eat up exactly 15% of the plane's payload.</span><span class="nn bad">4</span> Let's dive in!</p>
+          </div>
+          <ol class="notes">
+            <li><span class="nn bad">1</span><span><b>Corny YouTube opener.</b> Fake pep delays the real question. Rubric #8, voice.</span></li>
+            <li><span class="nn bad">2</span><span><b>"Testament to" slop.</b> Swap in any product and the sentence still works. Rubric #3, specificity.</span></li>
+            <li><span class="nn bad">3</span><span><b>Stuffed C6 trivia.</b> An <code>available</code> fact dumped in because it was there. Rubric #2, proportion.</span></li>
+            <li><span class="nn bad">4</span><span><b>Hallucinated certainty.</b> The dossier marks C4 <code>uncertain</code>, 10–15%. "Exactly 15%" is a hard faithfulness error.</span></li>
+            <li><span class="nn bad">5</span><span><b>Undefined jargon.</b> "CAPS" before the listener knows what it is. Rubric #1, reader-state.</span></li>
+          </ol>
+        </div>
+
+        <div class="view on" id="v-human">
+          <div class="txt" id="txt-human">
+            <p><span class="cl ann good" data-claim="C5">If your engine dies in a Cirrus SR22, you have an option a 737 captain doesn't. You reach up, pull a red handle in the ceiling, and a small rocket yanks a parachute out of the plane's back.</span><span class="nn good">1</span> <span class="cl used" data-claim="C1">The whole airplane floats down under it. Every SR22 has one.</span></p>
+            <p><span class="cl ann good" data-claim="C3">That only works because the SR22 is light. Fully loaded, it weighs about sixteen hundred kilos. About as much as a mid-size car.</span><span class="nn good">2</span></p>
+            <p><span class="cl used" data-claim="C2">A 737 can take off at around eighty tonnes. A canopy big enough to lower that gently would be enormous.</span> <span class="cl ann good" data-claim="C4">How much would it cost in seats and cargo? Estimates vary. The rough guess is ten to fifteen percent of everything the plane could carry.</span><span class="nn good">3</span></p>
+            <p><span class="cl ann good">So the airliner isn't missing a feature. The parachute is a trick that only works when the plane is light enough to catch.</span><span class="nn good">4</span></p>
+            <span class="cl skipmark" data-claim="C6">⟂ C6 not used · 1912 silk jump</span><span class="nn good">5</span>
+          </div>
+          <ol class="notes">
+            <li><span class="nn good">1</span><span><b>Setup before use.</b> Handle, rocket, parachute: shown concretely before any name. The listener never needs "CAPS".</span></li>
+            <li><span class="nn good">2</span><span><b>Spoken rhythm.</b> Breath-length clauses, written for the ear. The car line is the dossier's allowed analogy.</span></li>
+            <li><span class="nn good">3</span><span><b>Preserved uncertainty.</b> "Estimates vary" keeps C4's <code>uncertain</code> tag and its 10–15% range.</span></li>
+            <li><span class="nn good">4</span><span><b>Payoff.</b> The last line answers the question the first line raised.</span></li>
+            <li><span class="nn good">5</span><span><b>Cleanly skipped C6.</b> Fun trivia, but it doesn't answer the question. Writers are expected to cut <code>available</code> facts.</span></li>
+          </ol>
+        </div>
+
+        <div class="view" id="v-jsonl">
+          <div class="rawline">{"messages":[{"role":"system","content":"You are Longhand…"},{"role":"user","content":"mode: script\naudience: …\nclaims: …"},{"role":"assistant","content":"If your engine dies in a Cirrus SR22…"}]}</div>
+          <div class="masklegend">
+            <span><i style="border:1px dashed var(--lh-border)"></i>mask = 0 · read, ignored by the loss</span>
+            <span><i style="background:color-mix(in srgb,var(--lh-c1) 22%,transparent);border:1px solid var(--lh-c1)"></i>mask = 1 · graded</span>
+            <span><i style="border:1px dashed var(--lh-c6)"></i>chat-template tokens</span>
+          </div>
+          <div class="tokwrap" id="tokwrap"></div>
+          <p class="stat" id="tokstat" style="margin-top:8px"></p>
+          <div class="yaml"><span class="muted"># axolotl config: only the assistant turn gets loss</span>
+datasets:
+  - path: longhand/dataset-v0.1.jsonl
+    type: chat_template
+    roles_to_train: ["assistant"]</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 3 ================= -->
+  <section class="panel" id="p-gpu" role="tabpanel" aria-labelledby="t-gpu">
+    <div class="ph">
+      <h2>One training step, inside an NVIDIA GB300</h2>
+      <p class="sub">What actually happens when the model learns from one human sentence. Press play, or step through.</p>
+    </div>
+    <div class="gctl">
+      <button class="btn pri" id="gPlay">▶ Play</button>
+      <div class="steps" id="gSteps">
+        <button data-s="1">1 · Tokenize</button><button data-s="2">2 · Predict &amp; loss</button><button data-s="3">3 · LoRA update</button><button data-s="4">4 · After 2 epochs</button>
+      </div>
+      <div class="gprog"><i id="gProg"></i></div>
+    </div>
+    <div class="card stage">
+      <div class="step" data-step="1">
+        <div class="st-h"><span class="st-n">STEP 1</span><h3>Tokenize</h3></div>
+        <p>A model can't read letters. Text is chopped into tokens (common word pieces), and each token becomes an ID number.</p>
+        <div class="sentence mono">"If your engine dies in a Cirrus SR22, you have an option a 737 captain doesn't."</div>
+        <div class="chips" id="chips"></div>
+        <div class="facts">
+          <div><b>~5,000</b>tokens per training example: dossier + full human piece</div>
+          <div><b>~5M–10M</b>tokens in pilot dataset-v0.1 (500–1k examples)</div>
+          <div><b>~100M–150M</b>tokens in flagship dataset-v1.0 (10k–15k)</div>
+        </div>
+        <p class="foot">Token IDs shown are illustrative. Real splits depend on the model's tokenizer.</p>
+      </div>
+      <div class="step" data-step="2">
+        <div class="st-h"><span class="st-n">STEP 2</span><h3>Predict, then measure the miss</h3></div>
+        <p>The model has read the whole dossier (mask = 0). Now it must guess the human writer's first word. A stock model reaches for a YouTube opener.</p>
+        <div class="probs" id="probs2"></div>
+        <div class="loss">
+          <div class="loss-h"><span>Loss on this token</span><span class="loss-v" id="lv2">0.00</span></div>
+          <div class="lmeter"><div class="lfill" id="lf2"></div></div>
+          <p>loss = −ln P("If") = −ln(0.004) ≈ 5.5. High, because the model gave the human's real word almost no chance.</p>
+        </div>
+      </div>
+      <div class="step" data-step="3">
+        <div class="st-h"><span class="st-n">STEP 3</span><h3>The LoRA sticky-note update</h3></div>
+        <p>The error flows backward through the network. But the 320B original weights never change. Only a small adapter learns, like sticky notes on a textbook you aren't allowed to rewrite.</p>
+        <div class="lora">
+          <div class="frozen">
+            <div class="fz-top">
+              <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true"><rect x="3" y="14" width="24" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--lh-muted)"/><path d="M8 14V10a7 7 0 0 1 14 0v4" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--lh-muted)"/><circle cx="15" cy="23" r="2.5" style="fill:var(--lh-muted)"/></svg>
+              <div><b>320B frozen base weights</b><span>GLM-5.3-Flash · 4-bit QLoRA · padlocked</span></div>
+            </div>
+            <ul class="mods">
+              <li class="m-tgt"><span>Attention (DSA + KDA)<code>q_a_proj, q_b_proj, kv_a_proj_with_mqa, kv_b_proj, q/k/v_proj, o_proj</code></span><em>+ adapter</em></li>
+              <li class="m-tgt"><span>Language MoE expert projections<code>only after a trainable-module audit</code></span><em>+ adapter</em></li>
+              <li class="m-lock"><span>DSA indexer</span><em>locked</em></li>
+              <li class="m-lock"><span>Vision tower<code>never use lora_target_linear: true</code></span><em>locked · untouched</em></li>
+            </ul>
+          </div>
+          <div class="adapter">
+            <b>LoRA adapter · ~0.5% of weights</b>
+            <svg class="mat" viewBox="0 0 220 110" width="100%" height="110" aria-hidden="true">
+              <rect class="m" x="14" y="8" width="18" height="86" rx="3"/><text x="23" y="106" text-anchor="middle">A</text>
+              <text x="44" y="56" text-anchor="middle">×</text>
+              <rect class="m" x="56" y="42" width="86" height="18" rx="3"/><text x="99" y="76" text-anchor="middle">B</text>
+              <text x="160" y="56" text-anchor="middle">→</text>
+              <rect x="176" y="22" width="38" height="56" rx="3" style="fill:none;stroke:var(--lh-c1);stroke-dasharray:3 3"/><text x="195" y="54" text-anchor="middle">ΔW</text>
+              <path class="flow" d="M36 100 C90 110, 170 110, 195 84"/>
+            </svg>
+            <div class="eq">W_used = W_frozen + A·B</div>
+            <p>A is tall and thin, B is short and wide. Their product has the shape of a full weight matrix but costs a tiny fraction to train. Only A and B change.</p>
+          </div>
+        </div>
+      </div>
+      <div class="step" data-step="4">
+        <div class="st-h"><span class="st-n">STEP 4</span><h3>After 2 epochs of human pieces</h3></div>
+        <p>Thousands of steps later, having seen every example twice, the model has learned how these writers open: with the situation, not a greeting.</p>
+        <div class="probs" id="probs4"></div>
+        <div class="loss">
+          <div class="loss-h"><span>Loss on this token</span><span class="loss-v" id="lv4">5.52</span></div>
+          <div class="lmeter"><div class="lfill" id="lf4"></div></div>
+          <p>loss = −ln(0.61) ≈ 0.49. The human's word is now the model's top guess.</p>
+        </div>
+        <div class="epochs">
+          <div class="ep">Epoch 1<small>learns the shape of the craft</small></div>
+          <div class="ep ok">Epoch 2 · stop<small>learns taste</small></div>
+          <div class="ep bad">Epoch 3+<small>starts memorizing pieces</small></div>
+        </div>
+        <div class="warnbox"><b>Why stop at ~2 epochs?</b> An epoch is one full pass over the dataset. More passes keep pushing the training loss down, but past a point the model is memorizing specific pieces instead of learning how to write. Every checkpoint also gets a regurgitation probe against whitelisted public-domain classics.</div>
+      </div>
+    </div>
+
+    <div class="card wall">
+      <div class="wall-h">
+        <h3>How long does a training run take?</h3>
+        <div class="seg sm" id="wallSeg"><button data-job="pilot" aria-pressed="true">Pilot v0.1</button><button data-job="flag" aria-pressed="false">Flagship v1.0</button></div>
+      </div>
+      <p class="wsub" id="wallSub"></p>
+      <div id="wallRows"></div>
+      <p class="foot">Dark bar = fastest estimate, light bar = slowest. Before the first run, pulling the ~640 GB BF16 checkpoint and verifying the container and vLLM serve path takes ~4–8 hours.</p>
+    </div>
+  </section>
+
+  <!-- ================= TAB 4 ================= -->
+  <section class="panel" id="p-layers" role="tabpanel" aria-labelledby="t-layers">
+    <div class="ph">
+      <h2>Three layers: ceiling, floor, polish</h2>
+      <p class="sub">Layer 1 raises how good the writing can be. Layer 2 catches the bad paragraphs. Layer 3 is optional polish that has to earn its way in.</p>
+    </div>
+    <div class="layers">
+      <div class="card layer" style="--lc:var(--lh-c1)"><span class="ln">LAYER 1 · CEILING / VOICE</span><h4>Core craft writer</h4><p>LoRA / QLoRA SFT on faithfulness-cleaned Dossier → real human prose. Full pieces of 1,000–6,000 words, voice set by reference passages.</p><span class="badge k-train">Committed v1 foundation</span></div>
+      <div class="card layer" style="--lc:var(--lh-warn)"><span class="ln">LAYER 2 · FLOOR / PICKY EDITOR</span><h4>Verify, then rerank locally</h4><p>Per-paragraph faithfulness gate and repair, then a ~395M ModernBERT judge rewrites only the weakest paragraph.</p><span class="badge k-gate">Gated v1 experiment</span></div>
+      <div class="card layer" style="--lc:var(--lh-c6)"><span class="ln">LAYER 3 · POLISH</span><h4>FTPO, then maybe RL</h4><p>3a: surgical FTPO on phrases readers flag (optional v1.1). 3b: POLARIS-style GRPO with human-reference injection (v2 only).</p><span class="badge" style="color:var(--lh-c6)">Earns its way in</span></div>
+    </div>
+    <div class="flip">
+      <div class="no"><b>Layer 2 plateaued? Don't start RL.</b>A plateau means the judge or data is weak. RL against a weak judge learns to game it (reward hacking).</div>
+      <div class="yes"><b>Large human-verified gain? Then RL.</b>Use RL only to bake a proven Layer 2 gain into one-shot speed. That's the flipped gate.</div>
+    </div>
+
+    <div class="card demo">
+      <div class="demo-h"><h3>Live demo: Layer 2 on our airplane script</h3><span class="badge plain">illustrative scores</span></div>
+      <div class="dbtns">
+        <button class="btn pri" id="bGate">1 · Run Faithfulness Gate</button>
+        <button class="btn" id="bScore" disabled>2 · Score with ModernBERT 395M</button>
+        <button class="btn ghost" id="bReset">Reset</button>
+      </div>
+      <div class="dstat" id="dstat"></div>
+      <div class="paras" id="paras"></div>
+      <div class="rew" id="rew" hidden>
+        <div class="rew-h"><b>4 local rewrites of paragraph 3 only</b><span>Swap rule: beat 5.4 by ≥ 1.5 (so ≥ 6.9) and pass the gate</span></div>
+        <div id="cands"></div>
+      </div>
+      <div class="cost" id="cost" hidden>
+        <div class="lbl">Compute cost vs. one draft</div>
+        <div class="crow"><span>This pass: 1 draft + 4 paragraph rewrites</span><div class="ctrack"><div class="cbar" id="cb1" style="background:var(--lh-ok)"></div></div><span class="cv">≈2×</span></div>
+        <div class="crow"><span>Whole-draft best-of-16</span><div class="ctrack"><div class="cbar" id="cb2" style="background:var(--lh-muted)"></div></div><span class="cv">16×</span></div>
+        <p class="foot">Paper #1's local algorithm lands around 1.5–3× the cost of a single draft.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 5 ================= -->
+  <section class="panel" id="p-eval" role="tabpanel" aria-labelledby="t-eval">
+    <div class="ph">
+      <h2>Who decides if the writing is good?</h2>
+      <p class="sub">Not a prompted AI judge. Paper #1 (<i>AI-Slop to AI-Polish</i>, Table 2) shows why.</p>
+    </div>
+    <div class="card">
+      <div class="lbl" style="margin-bottom:6px">Accuracy picking the better passage on expert-labeled pairs</div>
+      <div class="chart" id="chart"></div>
+      <p class="cap">Big prompted models hover near a coin flip. A small model trained on expert edits beats them all. That's why Longhand's Layer 2 judge is a trained ~395M ModernBERT, not a prompt.</p>
+    </div>
+
+    <h3 class="h3">Two kinds of human checker, kept strictly apart</h3>
+    <div class="split">
+      <div class="card">
+        <h4><span class="badge k-data plain">A</span>Faithfulness Auditors</h4>
+        <span class="see y">Sees the dossier: YES</span>
+        <ul>
+          <li>Invented numbers, dates, quotes</li>
+          <li><code>alleged</code> turned into <code>verified</code></li>
+          <li>Dropped <code>must_include</code> caveats</li>
+          <li>Hedge weakening, scope broadening</li>
+        </ul>
+      </div>
+      <div class="wallv"><span>no crossing</span></div>
+      <div class="card">
+        <h4><span class="badge k-eval plain">B</span>Cold Readers</h4>
+        <span class="see n">Sees the dossier: NEVER</span>
+        <ul>
+          <li>Only mode, audience, purpose, constraints</li>
+          <li>Scripts: listen once in a fixed TTS voice</li>
+          <li>Pick A / B / Tie / Neither</li>
+          <li>Mark where they got confused or bored</li>
+        </ul>
+      </div>
+    </div>
+    <p class="cap">Someone who has read the dossier fills gaps without noticing. Only a cold reader catches a sentence that leans on context they don't have.</p>
+    <div class="pools">
+      <div style="--pc:var(--lh-c1)"><b>Training-label pool</b>Writes originals and span edits</div>
+      <div style="--pc:var(--lh-warn)"><b>Dev eval pool</b>Guides iteration on 300+ rotating dossiers</div>
+      <div style="--pc:var(--lh-ok)"><b>Sealed release pool</b>Never writes data, never sees a dossier</div>
+    </div>
+
+    <div class="card arena">
+      <div class="ar-h">
+        <span class="badge k-eval">Blind Arena · try it as a cold reader</span>
+        <h3>Which would you publish, record, or finish reading?</h3>
+      </div>
+      <div class="ar-ctx"><span class="k">mode:</span> script · <span class="k">audience:</span> smart general viewer · <span class="k">purpose:</span> why small planes can carry a whole-plane parachute and airliners can't · <span class="k">runtime:</span> 10 min<br><span class="no">research_dossier: hidden from you</span></div>
+      <div class="ar-bar">
+        <div class="seg sm" id="amode"><button data-am="read" aria-pressed="true">Read transcript</button><button data-am="listen" aria-pressed="false">Listen (fixed TTS)</button></div>
+        <span class="foot" style="margin:0">TTS playback simulated here</span>
+      </div>
+      <div class="drafts" id="drafts"></div>
+      <p class="hint">Click any sentence where you got <b>confused or bored</b>. <span id="flagCount">0 marked.</span></p>
+      <div class="votes" id="votes">
+        <button class="btn" data-v="A">Draft A</button>
+        <button class="btn" data-v="B">Draft B</button>
+        <button class="btn" data-v="Tie">Tie</button>
+        <button class="btn" data-v="Neither">Neither is usable</button>
+      </div>
+      <div class="reveal" id="reveal" hidden></div>
+    </div>
+  </section>
+
+  <!-- ================= TAB 6 ================= -->
+  <section class="panel" id="p-gloss" role="tabpanel" aria-labelledby="t-gloss">
+    <div class="ph">
+      <h2>Plain-English cheat sheet</h2>
+      <p class="sub">18 terms you'll hear around Longhand. Click a card for the analogy and its role in the project.</p>
+    </div>
+    <div class="gtools">
+      <input class="gsearch" id="gq" type="search" placeholder="Search terms, e.g. loss, judge, LoRA…" aria-label="Search glossary" autocomplete="off">
+      <div class="gpills" id="gpills">
+        <button class="pill" data-cat="All" aria-pressed="true">All</button>
+        <button class="pill" data-cat="Core ML" aria-pressed="false">Core ML</button>
+        <button class="pill" data-cat="Training" aria-pressed="false">Training</button>
+        <button class="pill" data-cat="Longhand Stack" aria-pressed="false">Longhand Stack</button>
+        <button class="pill" data-cat="Eval & Safety" aria-pressed="false">Eval &amp; Safety</button>
+        <span class="sp"></span>
+        <button class="pill" id="gexp" aria-pressed="false">Expand all</button>
+      </div>
+      <span class="gcount" id="gcount"></span>
+    </div>
+    <div class="ggrid" id="ggrid"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s);};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));};
+var RM=false;try{RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+var NS='http://www.w3.org/2000/svg';
+var timers={};
+function later(g,fn,ms){(timers[g]||(timers[g]=[])).push(setTimeout(fn,RM?Math.min(ms,30):ms));}
+function clearGroup(g){(timers[g]||[]).forEach(clearTimeout);timers[g]=[];}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function svgEl(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs){e.setAttribute(k,attrs[k]);}if(parent)parent.appendChild(e);return e;}
+function countTo(el,from,to,dec,ms){
+  if(RM){el.textContent=to.toFixed(dec);return;}
+  var t0=null;function f(t){if(!t0)t0=t;var p=Math.min(1,(t-t0)/ms);var e=1-Math.pow(1-p,3);el.textContent=(from+(to-from)*e).toFixed(dec);if(p<1)requestAnimationFrame(f);}
+  requestAnimationFrame(f);
+}
+function reflow(el){void el.offsetWidth;}
+
+/* ---------------- Tabs ---------------- */
+var tabs=$$('.tab'),panels=$$('.panel');
+function showTab(id,focus){
+  tabs.forEach(function(t){var on=t.getAttribute('data-tab')===id;t.setAttribute('aria-selected',on?'true':'false');t.tabIndex=on?0:-1;if(on&&focus)t.focus();});
+  panels.forEach(function(p){p.classList.toggle('on',p.id==='p-'+id);});
+  try{localStorage.setItem('lh-guide-tab',id);}catch(e){}
+  onShow(id);
+}
+tabs.forEach(function(t,i){
+  t.addEventListener('click',function(){showTab(t.getAttribute('data-tab'));});
+  t.addEventListener('keydown',function(e){
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();var n=(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;showTab(tabs[n].getAttribute('data-tab'),true);}
+  });
+});
+function onShow(id){
+  if(id==='big'){pipeW=0;buildPipe();}
+  if(id==='eval'){chartW=0;buildChart();}
+  if(id==='gpu'){gpuGo(gpu.step);}
+  if(id!=='gpu'){gpuPause();}
+  if(id!=='eval'){stopTTS();}
+}
+
+/* ---------------- TAB 1: pipeline ---------------- */
+var KIND={up:'var(--lh-muted)',data:'var(--lh-c5)',train:'var(--lh-c1)',gate:'var(--lh-warn)',eval:'var(--lh-ok)'};
+var KCLS={up:'k-up',data:'k-data',train:'k-train',gate:'k-gate',eval:'k-eval'};
+var NODES=[
+ {t:'Raw Sources',s:['papers · filings','interviews · data'],n:'papers, filings, interviews, data',kind:'up',tag:'Upstream · not trained by us',
+  plain:'Everything a writer would research: papers, court filings, interview transcripts, datasets, archives.',
+  analogy:'The pile of books and printouts on a journalist\'s desk.',
+  io:['The open world','Handed to the researcher. Longhand never reads these directly.'],
+  why:'Keeping raw research out of the writer means it can\'t quietly invent facts to fill gaps. Its job starts with verified material.'},
+ {t:'Frontier Researcher',s:['producer','upstream model'],n:'producer · upstream frontier model',kind:'up',tag:'Upstream · not trained by us',
+  plain:'A frontier model reads the sources, verifies facts, finds the central tension or thesis, and packs it all into a dossier.',
+  analogy:'The research desk that hands a star writer a fact-checked briefing folder.',
+  io:['Raw sources','A claim-addressable Research Dossier'],
+  why:'One model holding 40 documents and also writing beautifully is two jobs. Splitting them lets each part be good at one thing. (For training data, dossiers are often reverse-extracted from real human pieces instead.)'},
+ {t:'Research Dossier',s:['claim-addressable','YAML brief'],n:'claim-addressable YAML brief',kind:'data',tag:'The data contract',
+  plain:'A structured brief: mode, audience, purpose, 1–2 voice reference passages, style sliders, and claims. Each claim has an ID, attribution, modality (verified / alleged / uncertain), and priority (must_include / available).',
+  analogy:'A recipe card where every ingredient is labeled and ticked "required" or "optional".',
+  io:['Researcher output','The writer\'s entire prompt'],
+  why:'Free-text bullet lists make faithfulness impossible to audit. With IDs, a fact-checker can trace every consequential sentence back to C1, C2, and so on.'},
+ {t:'Longhand Writer',s:['Layer 1 · GLM-5.3-Flash','LoRA SFT'],n:'Layer 1 · GLM-5.3-Flash LoRA SFT',kind:'train',tag:'Layer 1 · the model we train',
+  plain:'GLM-5.3-Flash (320B total parameters, 18B active per token, MIT license), fine-tuned with LoRA / QLoRA on pairs of Research Dossier → real human prose.',
+  analogy:'A gifted apprentice who studied thousands of finished masterpieces alongside the briefing folders they were written from.',
+  io:['A Research Dossier','A full draft, 1,000–6,000 words, in script, essay, report, or fiction'],
+  why:'It owns what research can\'t do: order of revelation, setting things up before they\'re used, choosing what to leave out, voice, and payoff.'},
+ {t:'Faithfulness Gate',s:['per-paragraph','check & repair'],n:'per-paragraph check & repair',kind:'gate',tag:'Layer 2 · gated v1 experiment',
+  plain:'Each paragraph is checked against the dossier: deterministic quote and number checks, plus a semantic check for attribution, caveats, and uncertain claims. A failing paragraph gets a bounded repair on its own.',
+  analogy:'A fact-checker with a red pen who fixes the one wrong sentence instead of shredding the article.',
+  io:['Draft paragraphs + dossier','Pass, or a repaired version of only the failing paragraph'],
+  why:'Hard errors (invented numbers, alleged turned into verified, dropped caveats) must be fixed before anyone judges style.'},
+ {t:'ModernBERT Judge',s:['tiny 395M','local rewrite'],n:'tiny 395M · local rewrite',kind:'gate',tag:'Layer 2 · gated v1 experiment',
+  plain:'A small ModernBERT-Large judge (~395M parameters) scores each paragraph of up to 1,000 tokens. Only the weakest paragraph gets 4–8 rewrites, and one is swapped in only if it beats the original by a margin.',
+  analogy:'A picky editor who circles the one limp paragraph and asks for a few alternatives.',
+  io:['A faithful draft','The same draft with its weakest paragraph improved'],
+  why:'Costs ~1.5–3× one draft instead of 16× for whole-draft best-of-16. It ships only if it recovers a meaningful share of what an independent human editor gains.'},
+ {t:'Cold-Reader Arena',s:['blind A/B','no dossier'],n:'blind A/B · no dossier',kind:'eval',tag:'Evaluation · the real scoreboard',
+  plain:'Readers who never saw the dossier compare two anonymous drafts and answer one question: which would you publish, record, or finish reading?',
+  analogy:'A blind taste test with ordinary diners, not the chef\'s friends.',
+  io:['Draft pairs, including hidden human anchors','Win rate by mode, plus Tie and Neither rates'],
+  why:'The only score that counts. Readers without the dossier catch missing-context errors that insiders can\'t see.'}
+];
+var pipeSel=3,pipeW=0;
+function buildPipe(){
+  var host=$('#pipe');var W=Math.floor(host.clientWidth);if(!W||W===pipeW)return;pipeW=W;
+  var wide=W>=620,pos=[],H,loop=null,i;
+  if(wide){
+    var gap=26,nw=(W-gap*3)/4,nh=74,rg=56,t=4;
+    for(i=0;i<4;i++)pos.push({x:i*(nw+gap),y:t,w:nw,h:nh});
+    for(i=0;i<3;i++){var c=3-i;pos.push({x:c*(nw+gap),y:t+nh+rg,w:nw,h:nh});}
+    loop={x:0,y:t+nh+rg,w:nw,h:nh};H=t+nh*2+rg+4;
+  }else{
+    var nh2=56,g2=24,t2=2;
+    for(i=0;i<7;i++)pos.push({x:1,y:t2+i*(nh2+g2),w:W-2,h:nh2});
+    H=t2+7*(nh2+g2)-g2+2;
+  }
+  host.innerHTML='';
+  var svg=svgEl('svg',{width:W,height:H,viewBox:'0 0 '+W+' '+H,role:'group'},host);
+  var defs=svgEl('defs',{},svg);
+  var mk=svgEl('marker',{id:'lhArrow',viewBox:'0 0 8 8',refX:'7',refY:'4',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},defs);
+  svgEl('path',{d:'M0,0 L8,4 L0,8 z',style:'fill:var(--lh-muted)'},mk);
+  var gE=svgEl('g',{},svg);
+  for(i=0;i<6;i++){
+    var a=pos[i],b=pos[i+1],d,acx=a.x+a.w/2,acy=a.y+a.h/2,bcx=b.x+b.w/2,bcy=b.y+b.h/2;
+    if(Math.abs(acy-bcy)<1){d=bcx>acx?('M'+(a.x+a.w+2)+','+acy+' L'+(b.x-3)+','+bcy):('M'+(a.x-2)+','+acy+' L'+(b.x+b.w+3)+','+bcy);}
+    else{d='M'+acx+','+(a.y+a.h+2)+' L'+bcx+','+(b.y-3);}
+    svgEl('path',{d:d,'class':'edge','marker-end':'url(#lhArrow)'},gE);
+  }
+  if(loop){
+    var p6=pos[6];
+    svgEl('path',{d:'M'+(p6.x-2)+','+(p6.y+p6.h/2)+' L'+(loop.x+loop.w+3)+','+(loop.y+loop.h/2),'class':'edge dash','marker-end':'url(#lhArrow)'},gE);
+    svgEl('rect',{x:loop.x+.5,y:loop.y+.5,width:loop.w-1,height:loop.h-1,rx:10,'class':'loopbox'},gE);
+    var lt=svgEl('text',{x:loop.x+loop.w/2,y:loop.y+loop.h/2-8,'text-anchor':'middle','class':'loop-t'},gE);
+    ['Reader verdicts decide','what ships and which','gate opens next'].forEach(function(s,k){var ts=svgEl('tspan',{x:loop.x+loop.w/2,dy:k?14:0},lt);ts.textContent=s;});
+  }
+  if(!RM){
+    var dp='M'+pos.map(function(p){return (p.x+p.w/2)+','+(p.y+p.h/2);}).join(' L');
+    for(i=0;i<3;i++){
+      var dot=svgEl('circle',{r:'3.5','class':'dot',opacity:'0'},gE);
+      svgEl('animateMotion',{dur:'9s',begin:(i*3)+'s',repeatCount:'indefinite',path:dp},dot);
+      svgEl('animate',{attributeName:'opacity',values:'0;1;1;0',keyTimes:'0;0.04;0.94;1',dur:'9s',begin:(i*3)+'s',repeatCount:'indefinite'},dot);
+    }
+  }
+  NODES.forEach(function(n,i){
+    var p=pos[i];
+    var g=svgEl('g',{'class':'pn'+(i===pipeSel?' on':''),tabindex:'0',role:'button','aria-label':(i+1)+'. '+n.t+': show details','data-i':i},svg);
+    svgEl('rect',{x:p.x+.5,y:p.y+.5,width:p.w-1,height:p.h-1,rx:10,'class':'pn-box'},g);
+    svgEl('rect',{x:p.x+7,y:p.y+12,width:3,height:p.h-24,rx:1.5,style:'fill:'+KIND[n.kind]},g);
+    if(wide){
+      var lines=1+n.s.length,top=p.y+p.h/2-((lines-1)*14+2)/2+4;
+      var tt=svgEl('text',{x:p.x+p.w/2+3,y:top,'text-anchor':'middle','class':'pn-t'},g);
+      var num=svgEl('tspan',{style:'fill:'+KIND[n.kind]},tt);num.textContent=(i+1)+' ';
+      var nm=svgEl('tspan',{},tt);nm.textContent=n.t;
+      n.s.forEach(function(s,k){var st=svgEl('text',{x:p.x+p.w/2+3,y:top+16+k*14,'text-anchor':'middle','class':'pn-s'},g);st.textContent=s;});
+    }else{
+      var t1=svgEl('text',{x:p.x+20,y:p.y+24,'class':'pn-t'},g);
+      var nu=svgEl('tspan',{style:'fill:'+KIND[n.kind]},t1);nu.textContent=(i+1)+'  ';
+      var nn=svgEl('tspan',{},t1);nn.textContent=n.t;
+      var s2=svgEl('text',{x:p.x+20,y:p.y+41,'class':'pn-s'},g);s2.textContent=n.n;
+    }
+    g.addEventListener('click',function(){selNode(i);});
+    g.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();selNode(i);}});
+  });
+}
+function selNode(i){
+  pipeSel=i;
+  $$('.pn').forEach(function(g){g.classList.toggle('on',+g.getAttribute('data-i')===i);});
+  var insp=$('#insp');
+  if(RM){renderInsp();return;}
+  insp.classList.add('swap');setTimeout(function(){renderInsp();insp.classList.remove('swap');},140);
+}
+function renderInsp(){
+  var n=NODES[pipeSel];
+  $('#insp').innerHTML=
+   '<div class="insp-head"><span class="badge '+KCLS[n.kind]+'">'+esc(n.tag)+'</span><h3>'+(pipeSel+1)+'. '+esc(n.t)+'</h3></div>'+
+   '<div class="insp-grid">'+
+    '<div class="insp-cell"><div class="lbl">Plain English</div><p>'+esc(n.plain)+'</p></div>'+
+    '<div class="insp-cell"><div class="lbl">Real-world analogy</div><p>'+esc(n.analogy)+'</p></div>'+
+    '<div class="insp-cell"><div class="lbl">Input → Output</div><div class="io"><div><b>IN</b><span>'+esc(n.io[0])+'</span></div><div><b>OUT</b><span>'+esc(n.io[1])+'</span></div></div></div>'+
+    '<div class="insp-cell"><div class="lbl">Why we do it</div><p>'+esc(n.why)+'</p></div>'+
+   '</div>';
+}
+renderInsp();
+
+/* ---------------- TAB 2: worked example ---------------- */
+var CLAIMS=[
+ {id:'C1',t:'Every Cirrus SR22 carries a whole-airframe parachute (CAPS) as standard.',a:'Cirrus Aircraft',m:'verified',p:'must_include'},
+ {id:'C2',t:'Airliners like the Boeing 737 carry none; at ~80 t takeoff weight the canopy would be impractically large.',a:'Engineering explainers',m:'verified',p:'must_include'},
+ {id:'C3',t:'A fully loaded SR22 weighs ~1.6 t (3,600 lb).',a:'SR22 spec sheet',m:'verified',p:'must_include'},
+ {id:'C4',t:'A 737-scale parachute might consume ~10–15% of payload capacity.',a:'Back-of-envelope estimates',m:'uncertain',p:'must_include'},
+ {id:'C5',t:'The pilot pulls a red ceiling handle; a rocket pulls the canopy out.',a:'SR22 pilot\'s handbook',m:'verified',p:'must_include'},
+ {id:'C6',t:'1912 silk jump: first parachute jump from a powered airplane.',a:'Aviation history',m:'verified',p:'available'}
+];
+var STATUS={
+ slop:{C1:'Used, but wrapped in "testament to" slop and an undefined acronym.',C2:'<span style="color:var(--lh-bad)">Dropped.</span> The draft never says why a 737 is too heavy, so the question is never answered.',C3:'<span style="color:var(--lh-bad)">Dropped.</span> No weight comparison at all, even though it\'s must_include.',C4:'<span style="color:var(--lh-bad)">Distorted.</span> "Exactly 15%" strips the uncertain tag and the 10–15% range.',C5:'Used, flatly. Nothing set up first.',C6:'<span style="color:var(--lh-bad)">Stuffed in.</span> Available trivia that doesn\'t serve the question.'},
+ human:{C1:'Used after the listener can already picture the parachute.',C2:'Used as the turn of the piece: the airliner\'s weight.',C3:'Used, made hearable with the allowed car analogy.',C4:'Used with its uncertainty intact: "Estimates vary… ten to fifteen percent."',C5:'Used first, as a concrete scene: handle, rocket, parachute.',C6:'<span style="color:var(--lh-ok)">Deliberately skipped.</span> Priority: available. Cutting it is good proportion.'},
+ jsonl:{}
+};
+var curView='human',curClaim=null;
+var claimsEl=$('#claims');
+claimsEl.innerHTML=CLAIMS.map(function(c){
+  var mc=c.m==='uncertain'?'k-gate':'k-eval',pc=c.p==='must_include'?'k-train':'k-up';
+  return '<button class="claim" data-c="'+c.id+'" aria-pressed="false"><span class="cid">'+c.id+'</span><span class="ct">'+esc(c.t)+'</span><span class="cb"><span class="badge '+mc+'">'+c.m+'</span><span class="badge '+pc+'">'+c.p+'</span><span class="badge plain">'+esc(c.a)+'</span></span></button>';
+}).join('');
+$$('.claim').forEach(function(b){b.addEventListener('click',function(){var id=b.getAttribute('data-c');curClaim=(curClaim===id)?null:id;paintClaims();});});
+function paintClaims(){
+  $$('.claim').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-c')===curClaim?'true':'false');});
+  ['slop','human'].forEach(function(v){
+    var box=$('#txt-'+v);box.classList.toggle('sel',!!curClaim);
+    $$('.cl',box).forEach(function(s){s.classList.toggle('hit',!!curClaim&&s.getAttribute('data-claim')===curClaim);});
+  });
+  var cs=$('#cstat');
+  if(!curClaim){cs.className='cstat';cs.innerHTML='Pick a claim (C1–C6) to trace it through this draft.';return;}
+  cs.className='cstat live';
+  if(curView==='jsonl'){cs.innerHTML='<b>'+curClaim+'</b> In training, the whole dossier, '+curClaim+' included, sits in the mask = 0 zone: the model reads it but is never graded on it.';}
+  else{cs.innerHTML='<b>'+curClaim+'</b> '+STATUS[curView][curClaim];}
+}
+$$('#p-ex .seg button').forEach(function(b){
+  b.addEventListener('click',function(){
+    curView=b.getAttribute('data-view');
+    $$('#p-ex .seg button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false');});
+    $$('#p-ex .view').forEach(function(v){v.classList.toggle('on',v.id==='v-'+curView);});
+    if(curView==='jsonl')renderTokens();
+    paintClaims();
+  });
+});
+var JSONL=[
+ {m:0,tpl:1,t:'<|system|>'},
+ {m:0,t:'You are Longhand, a craft writer. Write the piece this dossier asks for.'},
+ {m:0,tpl:1,t:'<|user|>'},
+ {m:0,t:'mode: script audience: "smart general viewer" purpose: "why an SR22 can carry a whole-plane parachute and a 737 can\'t" claims: - id: C4 text: "~10–15% of payload" modality: uncertain priority: must_include - id: C6 text: "1912 silk jump" priority: available …'},
+ {m:0,tpl:1,t:'<|assistant|>'},
+ {m:0,tpl:1,t:'<think></think>'},
+ {m:1,t:'If your engine dies in a Cirrus SR22, you have an option a 737 captain doesn\'t. You reach up, pull a red handle in the ceiling, and a small rocket yanks a parachute out of the plane\'s back. … Estimates vary.'},
+ {m:1,tpl:1,t:'<|endoftext|>'}
+];
+function renderTokens(){
+  var html='',k=0,n0=0,n1=0;
+  JSONL.forEach(function(seg){
+    var parts=seg.tpl?[seg.t]:seg.t.split(' ');
+    parts.forEach(function(w){
+      if(!w)return;
+      var cls='tk m'+seg.m+(seg.tpl?' tpl':'');
+      if(seg.m)n1++;else n0++;
+      html+='<span class="'+cls+'" style="animation-delay:'+(RM?0:Math.min(k*9,900))+'ms" title="mask = '+seg.m+'">'+esc(w)+'</span>';k++;
+    });
+  });
+  $('#tokwrap').innerHTML=html;
+  $('#tokstat').innerHTML='Shown: <b>'+n0+'</b> chunks with mask = 0, <b>'+n1+'</b> with mask = 1 (split by word for readability). A real example runs <b>~5,000 tokens</b>. Every graded prose token is human-written; the <code>&lt;think&gt;&lt;/think&gt;</code> block is one arm of the H4 test. The end token is graded so the model learns when to stop.';
+}
+
+/* ---------------- TAB 3: GPU ---------------- */
+var TOKS=[['If',2589],[' your',701],[' engine',8462],[' dies',22813],[' in',304],[' a',264],[' C',356],['irrus',85310],[' SR',15703],['22',1313],[',',11],[' you',499],[' have',617],[' an',459],[' option',3072],[' a',264],[' 737',38566],[' captain',24862],[' doesn',3250],['\'t',956],['.',13]];
+var PROB_W=['Have','Imagine','Welcome','If'];
+var P2=[45,25,9,0.4],P4=[12,6,2,61];
+var gpu={step:1,playing:false};
+function renderChips(){
+  $('#chips').innerHTML=TOKS.map(function(t,i){
+    var w=t[0].charAt(0)===' '?'<span class="sp">·</span>'+esc(t[0].slice(1)):esc(t[0]);
+    return '<span class="chip" style="animation-delay:'+(RM?0:i*55)+'ms"><b>'+w+'</b><i>'+t[1]+'</i></span>';
+  }).join('');
+}
+function buildProbs(el){
+  el.innerHTML=PROB_W.map(function(w,i){
+    var tgt=w==='If';
+    return '<div class="pr'+(tgt?' tgt':'')+'"><span class="w">"'+w+'"'+(tgt?'<span class="tag">human\'s word</span>':'')+'</span><div class="tr"><div class="br"></div></div><span class="pv">0%</span></div>';
+  }).join('');
+}
+function setProbs(el,vals,from){
+  var rows=$$('.pr',el);
+  rows.forEach(function(r,i){
+    var br=$('.br',r),pv=$('.pv',r);
+    if(from){el.classList.add('notrans');br.style.width=from[i]+'%';pv.textContent=from[i]+'%';}
+  });
+  if(from){reflow(el);el.classList.remove('notrans');}
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    rows.forEach(function(r,i){$('.br',r).style.width=vals[i]+'%';countTo($('.pv',r),from?from[i]:0,vals[i],vals[i]<1?1:0,900);});
+  });});
+  rows.forEach(function(r,i){var pv=$('.pv',r);setTimeout(function(){pv.textContent=vals[i]+'%';},RM?0:950);});
+}
+function setLoss(fill,val,from,to){
+  var wrap=fill.parentNode;
+  wrap.classList.add('notrans');fill.style.width=(from/6*100)+'%';fill.classList.toggle('low',false);reflow(fill);wrap.classList.remove('notrans');
+  requestAnimationFrame(function(){requestAnimationFrame(function(){fill.style.width=(to/6*100)+'%';fill.classList.toggle('low',to<2);});});
+  countTo(val,from,to,2,1000);
+}
+buildProbs($('#probs2'));buildProbs($('#probs4'));
+function gpuGo(n){
+  gpu.step=n;
+  $$('#gSteps button').forEach(function(b){if(+b.getAttribute('data-s')===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');});
+  $$('#p-gpu .step').forEach(function(s){s.classList.toggle('on',+s.getAttribute('data-step')===n);});
+  $('#gProg').style.width=(n/4*100)+'%';
+  if(n===1)renderChips();
+  if(n===2){setProbs($('#probs2'),P2,[0,0,0,0]);setLoss($('#lf2'),$('#lv2'),0,5.52);}
+  if(n===4){setProbs($('#probs4'),P4,P2);setLoss($('#lf4'),$('#lv4'),5.52,0.49);}
+}
+function gpuSchedule(){
+  clearGroup('gpu');
+  later('gpu',function(){
+    if(!gpu.playing)return;
+    if(gpu.step<4){gpuGo(gpu.step+1);gpuSchedule();}else{gpuPause();}
+  },5600);
+}
+function gpuPause(){gpu.playing=false;clearGroup('gpu');var b=$('#gPlay');if(b)b.textContent='▶ Play';}
+$('#gPlay').addEventListener('click',function(){
+  if(gpu.playing){gpuPause();return;}
+  gpu.playing=true;this.textContent='❚❚ Pause';
+  if(gpu.step===4)gpuGo(1);else gpuGo(gpu.step);
+  gpuSchedule();
+});
+$$('#gSteps button').forEach(function(b){b.addEventListener('click',function(){gpuGo(+b.getAttribute('data-s'));if(gpu.playing)gpuSchedule();});});
+var WALL={
+ pilot:{sub:'Pilot SFT · 500–1k examples · ~5M–10M tokens · 2 epochs · GLM-5.3-Flash',max:240,rows:[[120,240,'~2–4 hrs'],[60,120,'~1–2 hrs'],[20,45,'~20–45 min']]},
+ flag:{sub:'Flagship SFT · 10k–15k examples · ~100M–150M tokens · 2 epochs · GLM-5.3-Flash',max:2160,rows:[[1200,2160,'~20–36 hrs'],[480,840,'~8–14 hrs'],[150,360,'~2.5–6 hrs']]}
+};
+var WLBL=[['1× B300','DGX Station · 252 GB · QLoRA'],['2× B300','Superchip · 576 GB · QLoRA'],['4×–8× B300','Node · 1.15–2.3 TB · BF16 FSDP2']];
+function renderWall(job){
+  var d=WALL[job];
+  $('#wallSub').textContent=d.sub;
+  var box=$('#wallRows');
+  if(!box.children.length){
+    box.innerHTML=WLBL.map(function(l){return '<div class="wrow"><div class="wl">'+l[0]+'<small>'+l[1]+'</small></div><div class="wtrack"><div class="wmax"></div><div class="wmin"></div></div><div class="wv"></div></div>';}).join('');
+  }
+  $$('.wrow',box).forEach(function(r,i){
+    var row=d.rows[i];
+    $('.wmax',r).style.width=Math.max(1.5,row[1]/d.max*100)+'%';
+    $('.wmin',r).style.width=Math.max(1,row[0]/d.max*100)+'%';
+    $('.wv',r).textContent=row[2];
+  });
+  $$('#wallSeg button').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-job')===job?'true':'false');});
+}
+$$('#wallSeg button').forEach(function(b){b.addEventListener('click',function(){renderWall(b.getAttribute('data-job'));});});
+renderWall('pilot');
+
+/* ---------------- TAB 4: Layer 2 demo ---------------- */
+var PARAS=[
+ {t:'If your engine dies in a Cirrus SR22, you can reach up, pull a red handle in the ceiling, and a rocket fires a parachute out of the plane\'s back. The whole airplane comes down under it.',s:8.2},
+ {t:'That works because the SR22 is light: about sixteen hundred kilos fully loaded, roughly a mid-size car.',s:7.9},
+ {t:'A 737, at around eighty tonnes, is a different matter, and parachute engineering considerations of scale, combined with the payload trade-offs involved, mean a system like this would cost <mark class="bad" id="badm">exactly 15%</mark> of its payload.',s:5.4},
+ {t:'So the airliner isn\'t missing a feature. The parachute is a trick that only works when the plane is light enough to catch.',s:8.5}
+];
+var P3_FIX='A 737, at around eighty tonnes, is a different matter, and parachute engineering considerations of scale, combined with the payload trade-offs involved, mean a system like this would cost <mark class="fix">an estimated 10–15% (estimates vary)</mark> of its payload.';
+var CANDS=[
+ {t:'Scale changes everything for a 737 at eighty tonnes: the parachute would be huge, costing an estimated 10–15% of payload.',s:6.1},
+ {t:'A 737 takes off at around eighty tonnes. A canopy big enough to lower that would be enormous. Estimates vary, but it could eat ten to fifteen percent of everything the plane can carry.',s:7.9,win:1},
+ {t:'Now picture a 737 at eighty tonnes. The parachute it needed would be vast, and estimates put the cost at 10–15% of payload.',s:6.4},
+ {t:'For a 737, which weighs around eighty tonnes, a parachute presents significant engineering challenges and an estimated 10–15% payload cost.',s:5.8}
+];
+function dstat(h){$('#dstat').innerHTML=h;}
+function demoReset(){
+  clearGroup('demo');
+  $('#paras').innerHTML=PARAS.map(function(p,i){
+    return '<div class="para" id="pp'+i+'"><span class="pl">P'+(i+1)+'</span><div><div class="ptx">'+p.t+'</div><span class="pflag"></span></div><div class="psc"><span class="pv"></span><div class="ptrack"><div class="pbar"></div></div></div></div>';
+  }).join('');
+  $('#rew').hidden=true;$('#cost').hidden=true;$('#cands').innerHTML='';
+  $('#cb1').style.width='0';$('#cb2').style.width='0';
+  $('#bGate').disabled=false;$('#bScore').disabled=true;
+  dstat('Draft #1 from the Layer 1 writer: four paragraphs from one dossier. Run the gate to check them against it.');
+}
+function para(i){return $('#pp'+i);}
+$('#bGate').addEventListener('click',function(){
+  this.disabled=true;
+  dstat('<b>Checking each paragraph against the dossier:</b> quotes and numbers deterministically, then attribution, caveats, and uncertain claims semantically…');
+  [0,1,2,3].forEach(function(i){
+    later('demo',function(){
+      var p=para(i);p.classList.add('scan');
+      later('demo',function(){
+        p.classList.remove('scan');
+        if(i===2){p.classList.add('fail');$('.pflag',p).textContent='⚠ C4 distortion: "exactly 15%" vs. dossier "uncertain · 10–15%"';}
+        else{p.classList.add('pass');$('.pflag',p).textContent='✓ faithful';}
+      },550);
+    },i*620);
+  });
+  later('demo',function(){
+    var m=$('#badm');if(m)m.classList.add('strike');
+    dstat('<b>Hard error in P3.</b> Bounded repair runs on paragraph 3 only. P1, P2 and P4 are not touched.');
+  },3000);
+  later('demo',function(){
+    var p=para(2),tx=$('.ptx',p);tx.classList.add('fade');
+    later('demo',function(){
+      tx.innerHTML=P3_FIX;tx.classList.remove('fade');
+      p.classList.remove('fail');p.classList.add('fixed');
+      $('.pflag',p).textContent='↻ Repaired, P3 only. Now faithful, but still clunky.';
+      dstat('<b>Gate passed.</b> Every paragraph now matches the dossier. Next: is it any good? Score it.');
+      $('#bScore').disabled=false;
+    },380);
+  },4100);
+});
+$('#bScore').addEventListener('click',function(){
+  this.disabled=true;
+  dstat('<b>ModernBERT-Large (~395M)</b> scores each paragraph (≤1,000 tokens) on a 0–10 craft scale…');
+  PARAS.forEach(function(p,i){
+    later('demo',function(){
+      var el=para(i);$('.pbar',el).style.width=(p.s*10)+'%';countTo($('.pv',el),0,p.s,1,800);
+    },i*350);
+  });
+  later('demo',function(){
+    var el=para(2);el.classList.remove('fixed');el.classList.add('weak');
+    $('.pflag',el).textContent='← weakest (5.4). Rewrite this paragraph only.';
+    dstat('<b>P3 is the weakest.</b> Generate 4 local candidates for P3 only, re-check each against the dossier, score them.');
+    $('#rew').hidden=false;
+    $('#cands').innerHTML=CANDS.map(function(c,i){
+      return '<div class="cand" id="cd'+i+'"><span class="cn">#'+(i+1)+'</span><div class="ctx">'+esc(c.t)+'<small>✓ passes faithfulness gate</small></div><div class="cs"><span class="cv">–</span><small>'+(c.s>=6.9?'clears margin':'below 6.9')+'</small></div></div>';
+    }).join('');
+    CANDS.forEach(function(c,i){
+      later('demo',function(){var cd=$('#cd'+i);cd.classList.add('in');countTo($('.cv',cd),0,c.s,1,700);},300+i*380);
+    });
+  },1900);
+  later('demo',function(){
+    CANDS.forEach(function(c,i){$('#cd'+i).classList.add(c.win?'win':'lose');});
+    dstat('<b>Candidate #2 scores 7.9</b>, clearing the 6.9 margin. #3 (6.4) beat the original too, but not by enough, so it doesn\'t count.');
+  },4000);
+  later('demo',function(){
+    var el=para(2),tx=$('.ptx',el);tx.classList.add('fade');
+    later('demo',function(){
+      tx.textContent=CANDS[1].t;tx.classList.remove('fade');
+      el.classList.remove('weak');el.classList.add('won');
+      $('.pflag',el).textContent='✓ swapped in: local rewrite #2';
+      $('.pbar',el).style.width='79%';countTo($('.pv',el),5.4,7.9,1,800);
+      dstat('<b>Done.</b> One weak paragraph fixed, three good ones left alone, and the voice of the draft is intact.');
+      $('#cost').hidden=false;
+      requestAnimationFrame(function(){requestAnimationFrame(function(){$('#cb1').style.width=(2/16*100)+'%';$('#cb2').style.width='100%';});});
+    },380);
+  },5200);
+});
+$('#bReset').addEventListener('click',demoReset);
+demoReset();
+
+/* ---------------- TAB 5: chart + arena ---------------- */
+var CHART=[
+ {l:'GPT-4o',s:'prompted judge',v:40.9,t:0},
+ {l:'DeepSeek-R1',s:'prompted judge',v:46.0,t:0},
+ {l:'o1',s:'prompted judge',v:51.7,t:0},
+ {l:'o3',s:'prompted judge',v:64.3,t:0},
+ {l:'ModernBERT-Large',ls:'ModernBERT',s:'trained WQRM · ~395M',ss:'trained WQRM',v:74.3,t:1}
+];
+var chartW=0;
+function buildChart(){
+  var host=$('#chart');var W=Math.floor(host.clientWidth);if(!W||W===chartW)return;chartW=W;
+  var narrow=W<480,lw=narrow?104:168,vw=46,pw=W-lw-vw-4,rh=36,top=6,H=top+rh*CHART.length+30;
+  var x=function(v){return lw+pw*v/100;};
+  host.classList.remove('go');host.innerHTML='';
+  var svg=svgEl('svg',{width:W,height:H,viewBox:'0 0 '+W+' '+H,role:'img','aria-label':'Paper 1 Table 2: GPT-4o 40.9%, DeepSeek-R1 46.0%, o1 51.7%, o3 64.3%, ModernBERT-Large WQRM 74.3%'},host);
+  [0,25,50,75,100].forEach(function(v){
+    svgEl('line',{x1:x(v),x2:x(v),y1:top,y2:top+rh*CHART.length,'class':'ch-grid'},svg);
+    var tk=svgEl('text',{x:x(v),y:top+rh*CHART.length+14,'text-anchor':'middle','class':'ch-tick'},svg);tk.textContent=v+'%';
+  });
+  CHART.forEach(function(d,i){
+    var y=top+i*rh;
+    var l=svgEl('text',{x:lw-10,y:y+rh/2-1,'text-anchor':'end','class':'ch-lbl'},svg);l.textContent=(narrow&&d.ls)?d.ls:d.l;
+    var s=svgEl('text',{x:lw-10,y:y+rh/2+12,'text-anchor':'end','class':'ch-sub'},svg);s.textContent=(narrow&&d.ss)?d.ss:d.s;
+    var r=svgEl('rect',{x:lw,y:y+9,width:Math.max(1,x(d.v)-lw),height:rh-18,rx:4,'class':'ch-bar '+(d.t?'t':'p')},svg);
+    r.style.transitionDelay=(RM?0:i*110)+'ms';
+    var vt=svgEl('text',{x:x(d.v)+6,y:y+rh/2+4,'class':'ch-val'},svg);vt.textContent=d.v.toFixed(1)+'%';
+  });
+  svgEl('line',{x1:x(50),x2:x(50),y1:top-4,y2:top+rh*CHART.length+2,'class':'ch-coin'},svg);
+  var ct=svgEl('text',{x:x(50)+4,y:H-2,'class':'ch-coin-t'},svg);ct.textContent='coin flip';
+  reflow(host);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){host.classList.add('go');});});
+}
+var DRAFTS={
+ A:{who:'m',whoT:'stock frontier default',s:['The Cirrus SR22 features CAPS, a revolutionary safety system.','When activated, it deploys and brings the aircraft down safely.','Larger aircraft like the Boeing 737 face different engineering constraints.','Ultimately, it all comes down to trade-offs.'],crowd:[71,48,0,39]},
+ B:{who:'h',whoT:'hidden human anchor',s:['If your engine quits in a Cirrus SR22, you can pull a red handle in the ceiling, and a rocket fires a parachute that lowers the whole plane.','That works because the SR22 weighs about as much as a mid-size car.','A 737 takes off at around eighty tonnes, and a canopy for that would be enormous.','The trick only works when the plane is light enough to catch.'],crowd:[0,0,8,0]}
+};
+var arena={vote:null,flags:0,tts:null};
+function renderDrafts(){
+  $('#drafts').innerHTML=['A','B'].map(function(k){
+    var d=DRAFTS[k];
+    return '<div class="draft" id="dr'+k+'"><div class="dh"><b>Draft '+k+'</b><span class="whoslot"></span><button class="play" data-d="'+k+'">▶ Play</button></div><div class="tts"><i></i></div><div class="dtext">'+
+      d.s.map(function(s,i){return '<span class="sn" data-d="'+k+'" data-i="'+i+'">'+esc(s)+'</span>';}).join(' ')+'</div></div>';
+  }).join('');
+  $$('#drafts .sn').forEach(function(sn){
+    sn.addEventListener('click',function(){sn.classList.toggle('flag');arena.flags=$$('#drafts .sn.flag').length;$('#flagCount').textContent=arena.flags+' marked.';});
+  });
+  $$('#drafts .play').forEach(function(b){b.addEventListener('click',function(){playTTS(b.getAttribute('data-d'));});});
+}
+function stopTTS(){
+  clearGroup('tts');arena.tts=null;
+  $$('#drafts .sn.speak').forEach(function(s){s.classList.remove('speak');});
+  $$('#drafts .play').forEach(function(b){b.textContent='▶ Play';});
+  $$('#drafts .tts i').forEach(function(i){i.style.transition='none';i.style.width='0';});
+}
+function playTTS(k){
+  var was=arena.tts;stopTTS();if(was===k)return;
+  arena.tts=k;
+  var dr=$('#dr'+k),sns=$$('.sn',dr),bar=$('.tts i',dr);
+  $('.play',dr).textContent='■ Stop';
+  var durs=sns.map(function(s){return Math.max(1400,s.textContent.split(' ').length*330);});
+  var total=durs.reduce(function(a,b){return a+b;},0),acc=0;
+  reflow(bar);bar.style.transition='width '+total+'ms linear';bar.style.width='100%';
+  sns.forEach(function(s,i){
+    later('tts',function(){sns.forEach(function(x){x.classList.remove('speak');});s.classList.add('speak');},acc);
+    acc+=durs[i];
+  });
+  later('tts',function(){stopTTS();},total+200);
+}
+$$('#amode button').forEach(function(b){
+  b.addEventListener('click',function(){
+    var m=b.getAttribute('data-am');
+    $$('#amode button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+    $('#drafts').classList.toggle('listen',m==='listen');
+  });
+});
+$$('#votes .btn').forEach(function(b){
+  b.addEventListener('click',function(){
+    arena.vote=b.getAttribute('data-v');
+    $$('#votes .btn').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+    $$('.draft').forEach(function(d){d.classList.toggle('picked',d.id==='dr'+arena.vote);});
+    reveal();
+  });
+});
+function reveal(){
+  ['A','B'].forEach(function(k){
+    var d=DRAFTS[k],dr=$('#dr'+k);
+    $('.whoslot',dr).innerHTML='<span class="who '+d.who+'">'+d.whoT+'</span>';
+    $$('.sn',dr).forEach(function(sn,i){
+      var old=$('.crowd',sn);if(old)old.remove();
+      if(d.crowd[i]){var c=document.createElement('span');c.className='crowd';c.textContent=d.crowd[i]+'%';c.title=d.crowd[i]+'% of mock cold readers flagged this sentence';sn.appendChild(c);}
+    });
+  });
+  var msg={A:'You picked the stock model draft.',B:'You picked the hidden human anchor.',Tie:'You called it a tie.',Neither:'You said neither is usable.'}[arena.vote];
+  var r=$('#reveal');r.hidden=false;
+  r.innerHTML='<div><b>'+msg+'</b> Draft B was written by a person from the same dossier and slipped in anonymously. Draft A is a stock frontier default.</div>'+
+   '<div>The red percentages show where (mock) cold readers got lost. "CAPS" is never defined, "it deploys" has no clear subject, and the ending dodges the question. You marked <b>'+arena.flags+'</b> sentence'+(arena.flags===1?'':'s')+'.</div>'+
+   '<div class="muted">Hidden human anchors measure absolute progress, and how often readers say Neither, instead of only model-vs-model Elo. Win rate, Tie and Neither are reported per mode.</div>'+
+   '<div><button class="btn ghost" id="arReset">Try again</button></div>';
+  $('#arReset').addEventListener('click',function(){
+    arena.vote=null;arena.flags=0;stopTTS();renderDrafts();
+    $$('#votes .btn').forEach(function(x){x.setAttribute('aria-pressed','false');});
+    $('#reveal').hidden=true;$('#flagCount').textContent='0 marked.';
+  });
+}
+renderDrafts();
+
+/* ---------------- TAB 6: glossary ---------------- */
+var CATC={'Core ML':'var(--lh-c1)','Training':'var(--lh-c6)','Longhand Stack':'var(--lh-acc)','Eval & Safety':'var(--lh-ok)'};
+var GLOSS=[
+ {k:'Weights',c:'Core ML',m:'The billions of numbers inside a model. Training means nudging them.',a:'The strength of every connection in a brain.',r:'GLM-5.3-Flash\'s 320B weights stay frozen. Only a small LoRA adapter learns.'},
+ {k:'Tokens',c:'Core ML',m:'The word pieces a model reads and writes, each with an ID number.',a:'Lego bricks of text.',r:'One training example (dossier + full piece) averages ~5,000 tokens.'},
+ {k:'MoE (320B-A18B)',c:'Core ML',m:'Mixture of Experts: many specialist sub-networks, with a router picking a few per token. 320B total, 18B active.',a:'A hospital with hundreds of specialists. Each patient sees a couple.',r:'Gives GLM-5.3-Flash big-model knowledge at roughly 18B-model compute per token.'},
+ {k:'Pretraining',c:'Core ML',m:'Learning to predict the next token over a huge body of general text.',a:'Reading an entire library before choosing a trade.',r:'Inherited from the base model. Longhand does no continued pretraining (CPT) in v1.'},
+ {k:'SFT',c:'Training',m:'Supervised fine-tuning: show input → ideal output pairs and grade the model on reproducing the output.',a:'An apprentice copying master pieces with the brief beside them.',r:'Layer 1: LoRA SFT on Research Dossier → real human prose. Committed for v1.'},
+ {k:'Loss Masking',c:'Training',m:'Choosing which tokens count toward the grade. Masked tokens are read but not graded.',a:'The teacher grades your essay, not the question you copied out.',r:'Dossier tokens get mask = 0, human target tokens mask = 1. Every graded prose token is human-written.'},
+ {k:'Epoch',c:'Training',m:'One full pass through the training dataset.',a:'Reading the whole textbook once.',r:'Longhand trains ~2 epochs: enough to learn taste, not enough to memorize pieces.'},
+ {k:'LoRA / QLoRA',c:'Training',m:'Train two small low-rank matrices (A × B) beside frozen weights. QLoRA stores the frozen base in 4-bit.',a:'Sticky notes on a textbook you aren\'t allowed to rewrite.',r:'Lets 320B GLM-5.3-Flash train on a single B300 via Axolotl, with explicit target modules only.'},
+ {k:'SimPO / KTO',c:'Training',m:'Offline preference methods: learn from better-vs-worse pairs (or thumbs up/down) without a live judge.',a:'A coach showing two tapes: "do this, not that."',r:'Not in the v1 plan. Longhand\'s only planned offline preference step is surgical FTPO.'},
+ {k:'RLHF / GRPO',c:'Training',m:'Reinforcement learning: the model writes, a reward scores it, the model shifts toward high scorers. GRPO compares a group of samples per prompt.',a:'Practice games with a referee, instead of watching tapes.',r:'Layer 3b, v2 only, and only if Layer 2 shows a large human-verified gain.'},
+ {k:'POLARIS',c:'Training',m:'Reading-list paper #5: the anchored online-RL recipe behind Layer 3b.',a:'Practice with a referee while a master\'s game film stays on the bench.',r:'v2 plan: GRPO with human-reference injection, a proven judge and a faithfulness hard-veto.'},
+ {k:'Research Dossier',c:'Longhand Stack',m:'A structured YAML brief: audience, purpose, voice passages, and ID\'d claims with modality and priority.',a:'A labeled briefing folder.',r:'The writer\'s whole input. Lets auditors trace every consequential claim to a claim_id.'},
+ {k:'ModernBERT WQRM',c:'Longhand Stack',m:'Writing Quality Reward Model: a ~395M ModernBERT-Large that scores passages of up to 1,000 tokens.',a:'A picky line editor with a red pen.',r:'Layer 2\'s paragraph judge, trained on span-level human edits and Arena highlights.'},
+ {k:'Local Paragraph Reranking',c:'Longhand Stack',m:'Draft once, find the weakest paragraph, write 4–8 rewrites of only that one, and keep one only if it clears a margin.',a:'Re-shooting one bad scene, not the whole film.',r:'Paper #1\'s algorithm, ~1.5–3× cost vs. 16× for whole-draft best-of-16. Layer 2, gated.'},
+ {k:'FTPO',c:'Longhand Stack',m:'A surgical preference fix for specific overused phrases (sam-paech/auto-antislop).',a:'Breaking one verbal tic without retraining the speaker.',r:'Layer 3a, optional v1.1, only on phrases cold readers independently flag.'},
+ {k:'Reader-State Tracking',c:'Eval & Safety',m:'Setting up every term, person and idea before the reader needs it.',a:'Introducing guests before telling their stories.',r:'Rubric dimension #1. Cold readers mark every sentence that leans on missing context.'},
+ {k:'Faithfulness Gate',c:'Eval & Safety',m:'A per-paragraph check against the dossier: numbers, quotes, attribution, caveats, uncertain claims.',a:'A fact-checker who fixes the one wrong sentence.',r:'Runs before any style ranking. Also run over the SFT set before training, so the model is never taught to invent.'},
+ {k:'Mode Collapse',c:'Eval & Safety',m:'A model narrowing to one safe style or answer shape and losing variety.',a:'A band that only plays its one hit.',r:'Why RL is gated, why DARLING\'s diversity bonus is fiction-only, and why voice is steered by reference passages.'}
+];
+var gState={q:'',cat:'All',all:false,open:{}};
+function hl(text,q){
+  var e=esc(text);if(!q)return e;
+  var qi=esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  try{return e.replace(new RegExp('('+qi+')','ig'),'<mark>$1</mark>');}catch(err){return e;}
+}
+function renderGloss(){
+  var q=gState.q.trim().toLowerCase();
+  var list=GLOSS.filter(function(g){
+    if(gState.cat!=='All'&&g.c!==gState.cat)return false;
+    if(!q)return true;
+    return (g.k+' '+g.m+' '+g.a+' '+g.r).toLowerCase().indexOf(q)>-1;
+  });
+  var autoOpen=q&&list.length<=4;
+  $('#gcount').textContent=list.length+' of '+GLOSS.length+' terms';
+  if(!list.length){$('#ggrid').innerHTML='<div class="gempty" style="grid-column:1/-1">No terms match "'+esc(gState.q)+'".</div>';return;}
+  $('#ggrid').innerHTML=list.map(function(g){
+    var open=gState.all||gState.open[g.k]||autoOpen;
+    return '<button class="term'+(open?' open':'')+'" data-k="'+esc(g.k)+'" aria-expanded="'+(open?'true':'false')+'" style="--tc:'+CATC[g.c]+'">'+
+      '<div class="term-h"><b>'+hl(g.k,q)+'</b><span><span class="cat">'+esc(g.c)+'</span> <span class="chev">▾</span></span></div>'+
+      '<div class="mean">'+hl(g.m,q)+'</div>'+
+      '<div class="more"><div><div class="row"><span class="lbl">Analogy</span>'+hl(g.a,q)+'</div><div class="row"><span class="lbl">Role in Longhand</span>'+hl(g.r,q)+'</div></div></div>'+
+    '</button>';
+  }).join('');
+  $$('#ggrid .term').forEach(function(t){
+    t.addEventListener('click',function(){
+      var k=t.getAttribute('data-k');var open=!t.classList.contains('open');
+      gState.open[k]=open;t.classList.toggle('open',open);t.setAttribute('aria-expanded',open?'true':'false');
+    });
+  });
+}
+$('#gq').addEventListener('input',function(){gState.q=this.value;renderGloss();});
+$$('#gpills .pill[data-cat]').forEach(function(p){
+  p.addEventListener('click',function(){
+    gState.cat=p.getAttribute('data-cat');
+    $$('#gpills .pill[data-cat]').forEach(function(x){x.setAttribute('aria-pressed',x===p?'true':'false');});
+    renderGloss();
+  });
+});
+$('#gexp').addEventListener('click',function(){
+  gState.all=!gState.all;if(!gState.all)gState.open={};
+  this.setAttribute('aria-pressed',gState.all?'true':'false');this.textContent=gState.all?'Collapse all':'Expand all';
+  renderGloss();
+});
+renderGloss();
+
+/* ---------------- init + resize ---------------- */
+var rT=null;
+function onResize(){clearTimeout(rT);rT=setTimeout(function(){
+  if($('#p-big').classList.contains('on'))buildPipe();
+  if($('#p-eval').classList.contains('on'))buildChart();
+},120);}
+if(window.ResizeObserver){new ResizeObserver(onResize).observe($('#lh'));}else{window.addEventListener('resize',onResize);}
+var start='big';
+try{var sv=localStorage.getItem('lh-guide-tab');if(sv&&$('#p-'+sv))start=sv;}catch(e){}
+showTab(start);
+})();
+</script>
+</body>
+</html>
