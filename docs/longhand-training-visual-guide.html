@@ -499,7 +499,7 @@ mark.fix{background:var(--lh-warn-s);color:var(--lh-warn);font-weight:700}
       <div class="card"><span class="mi">01</span><h4>Pretraining</h4><p>Read a whole library and learn to predict the next word. Builds general language skill.</p><span class="badge k-up">Inherited from GLM-5.3-Flash · no CPT in v1</span></div>
       <div class="card"><span class="mi">02</span><h4>SFT</h4><p>Copy out master pieces, with the brief beside you, until you write like them.</p><span class="badge k-train">Layer 1 · committed v1</span></div>
       <div class="card"><span class="mi">03</span><h4>Offline preference: SimPO / FTPO</h4><p>Study pairs: "this phrasing, not that one." No live judge.</p><span class="badge k-gate">Layer 3a · surgical FTPO, optional v1.1</span></div>
-      <div class="card"><span class="mi">04</span><h4>Online RL: GRPO</h4><p>Write live, get scored by a judge, lean toward what scored well. Repeat.</p><span class="badge k-bad">Layer 3b · v2 only, flipped gate</span></div>
+      <div class="card"><span class="mi">04</span><h4>Online RL: GRPO</h4><p>Write live, get scored by a judge, lean toward what scored well. Repeat.</p><span class="badge k-bad">Layer 3b · v2 only, if L2 wins big</span></div>
     </div>
   </section>
 
@@ -676,17 +676,17 @@ datasets:
   <!-- ================= TAB 4 ================= -->
   <section class="panel" id="p-layers" role="tabpanel" aria-labelledby="t-layers">
     <div class="ph">
-      <h2>Three layers: ceiling, floor, polish</h2>
-      <p class="sub">Layer 1 raises how good the writing can be. Layer 2 catches the bad paragraphs. Layer 3 is optional polish that has to earn its way in.</p>
+      <h2>The 3 layers: what each one does &amp; why it's there</h2>
+      <p class="sub">Both Layer 1 and Layer 2 improve writing quality—Layer 1 trains the writer itself, Layer 2 spots and rewrites clunky paragraphs (guarded by a fact-check), and Layer 3 handles leftover catchphrases and optional v2 speedups.</p>
     </div>
     <div class="layers">
-      <div class="card layer" style="--lc:var(--lh-c1)"><span class="ln">LAYER 1 · CEILING / VOICE</span><h4>Core craft writer</h4><p>LoRA / QLoRA SFT on faithfulness-cleaned Dossier → real human prose. Full pieces of 1,000–6,000 words, voice set by reference passages.</p><span class="badge k-train">Committed v1 foundation</span></div>
-      <div class="card layer" style="--lc:var(--lh-warn)"><span class="ln">LAYER 2 · FLOOR / PICKY EDITOR</span><h4>Verify, then rerank locally</h4><p>Per-paragraph faithfulness gate and repair, then a ~395M ModernBERT judge rewrites only the weakest paragraph.</p><span class="badge k-gate">Gated v1 experiment</span></div>
-      <div class="card layer" style="--lc:var(--lh-c6)"><span class="ln">LAYER 3 · POLISH</span><h4>FTPO, then maybe RL</h4><p>3a: surgical FTPO on phrases readers flag (optional v1.1). 3b: POLARIS-style GRPO with human-reference injection (v2 only).</p><span class="badge" style="color:var(--lh-c6)">Earns its way in</span></div>
+      <div class="card layer" style="--lc:var(--lh-c1)"><span class="ln">LAYER 1 · TRAIN THE WRITER</span><h4>LoRA / QLoRA SFT on human writing</h4><p>Trains the model on clean Dossier → real human pieces (1,000–6,000 words) so it learns how humans order ideas, explain terms clearly, cut filler, and match a style sample.</p><span class="badge k-train">Committed v1 foundation</span></div>
+      <div class="card layer" style="--lc:var(--lh-warn)"><span class="ln">LAYER 2 · EDIT WEAK PARAGRAPHS</span><h4>Paragraph reranking + fact-check guard</h4><p>Fact-checks each paragraph against the dossier first, then a tiny ~395M ModernBERT writing-quality judge scores every paragraph and rewrites only the clunky ones.</p><span class="badge k-gate">Gated v1 experiment</span></div>
+      <div class="card layer" style="--lc:var(--lh-c6)"><span class="ln">LAYER 3 · CLEANUP &amp; V2 SPEEDUP</span><h4>FTPO, then maybe RL</h4><p>3a (FTPO): surgically removes any stubborn leftover AI catchphrases readers flag. 3b (v2 GRPO RL): teaches the model to write that well on the first try.</p><span class="badge" style="color:var(--lh-c6)">Earns its way in</span></div>
     </div>
     <div class="flip">
-      <div class="no"><b>Layer 2 plateaued? Don't start RL.</b>A plateau means the judge or data is weak. RL against a weak judge learns to game it (reward hacking).</div>
-      <div class="yes"><b>Large human-verified gain? Then RL.</b>Use RL only to bake a proven Layer 2 gain into one-shot speed. That's the flipped gate.</div>
+      <div class="no"><b>Layer 2 stopped improving? Don't start RL.</b>A plateau means the judge or data is weak. Running RL against a weak judge just teaches the model to game it.</div>
+      <div class="yes"><b>Layer 2 gives a big human-verified win? Then RL.</b>Only use v2 RL to bake a proven Layer 2 writing gain into the model's very first draft.</div>
     </div>
 
     <div class="card demo">

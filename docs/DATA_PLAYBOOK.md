@@ -70,8 +70,8 @@ Reverse-extracted dossiers leak which facts mattered and their exact order if bu
 - Contributors write fresh in the **Dossier Writing Studio** (in-browser editor with **revision telemetry**, no blind paste) *without seeing an AI draft*.
 - **~2% per-contributor token cap** so no single volunteer becomes the house voice; weight volunteer prose by **dev-pool blind reader ratings** (never sealed-release readers!).
 
-### Pipeline C: Layer 2 Paragraph Judge Data *(Gated Experiment — ≤1,000 Tokens!)*
-Only scale if the Phase-2 **pre-judge ceiling test** (can an independent editor beat draft #1 across 4 faithful drafts?) shows real headroom:
+### Pipeline C: Layer 2 Writing-Quality Judge Data *(Gated Experiment — ≤1,000 Tokens!)*
+Only scale if the Phase-2 **human-editor check** (having a human editor pick the best of 4 accurate drafts beats draft #1 with cold readers) proves paragraph reranking is worth building:
 - **Unit of text:** **≤1,000-token passages** (fits comfortably inside `ModernBERT-Large` with a mode tag + reference context—never truncating a 6,000-word piece!).
 - **High-density label sources (10–20× more labels per session than whole-piece edits):**
   1. **Span-level revision telemetry** from the Dossier Writing Studio (early awkward paragraph → polished final paragraph by the same human writer).
