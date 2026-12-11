@@ -1,97 +1,111 @@
 # Longhand — What "Good Writing" Means
 
-> **Purpose:** Operational, falsifiable parameters for "good writing" across Longhand's training data, editorial review, and Blind Arena evaluation. Vague praise like *"evocative"* or *"soulful"* trains purple-prose AI slop—this spec replaces vibes with observable craft checks.
+> **Core Definition:** A good piece does the job its brief promises for its intended audience, honors the evidence or fictional world it relies on, and earns its effect across the whole piece—so a cold reader gets something they did not have, without being lost or bored, from a writer whose choices feel deliberate.
+
+This document defines what our **Craft Writer** is evaluated on across our four modes (`script`, `essay`, `report`, `fiction`). Rather than treating "good" as the mere absence of AI clichés—which breeds *second-order AI slop* (thesaurus verbs, forced quirky props, mandatory trailing-image endings)—we anchor on **reader outcomes**, **reader-state clarity**, **factual faithfulness**, and **mode-specific craft**.
 
 ---
 
-## Architecture: Three Separate Layers
+## 1. Diagnostic Craft Questions (Not Rigid Universal Laws)
 
-To support multiple genres *and* prevent a 200-person collective from averaging distinct tastes into "committee mush," we separate "good" into three distinct layers:
+Great writing can earn its effect through surprise *or* plain exposition, tight compression *or* deliberate repetition, an open ending *or* a devastatingly tidy one. Treat these **8 diagnostic dimensions** as questions editors and auditors ask—never mechanical rules:
 
-1. **Layer 1 — Universal Craft Parameters** *(what makes ANY piece feel alive and human)*
-2. **Layer 2 — Mode-Specific Laws** *(what makes a video script work vs. an investigative report vs. an essay vs. fiction)*
-3. **Layer 3 — Style Coordinates** *(deliberate taste sliders—not good vs. bad)*
-
----
-
-## Layer 1: The 8 Universal Parameters of Good Human Writing
-
-If a draft fails these, it reads like slop or dead copy in **every** mode:
-
-| # | Parameter | What "Good" Looks Like | Failure Mode (Slop or Dead Copy) | Fast Human Litmus Test |
+| # | Dimension | What Good Looks Like | First-Order & Second-Order Failure Modes | Concrete Check |
 | :--- | :--- | :--- | :--- | :--- |
-| **1** | **Aliveness & Non-Predictability** | Sentences earn their keep with an unexpected verb, angle, detail, or logical turn—without sacrificing clarity. | Statistically inevitable next clauses, clichés, *"not just X, but Y"* crutches, moralizing wrap-up bows. | Can you guess the second half of every sentence from the first half? |
-| **2** | **Specificity & Concreteness** | Anchored in observable particulars—a weird artifact, exact mechanism, physical gesture, specific number—moving deliberately up/down the ladder of abstraction. | Fuzzy nouns (*"profound impact," "complex interplay"*), stock sensory props (*"smell of ozone"*). | Swap the subject name: could this paragraph describe almost anything else? |
-| **3** | **Rhythm & Ear (Prosody)** | Deliberate variation in sentence length and clause shape. Short punches after long builds. Sounds natural read aloud. | Monotonous 18-word cadence, compulsive rule-of-three lists (*"fast, clear, and transformative"*), throat-clearing. | Read two paragraphs aloud—where do you stumble, zone out, or hear the same beat 3×? |
-| **4** | **Vantage Point & Voice** | Sounds like a specific human mind with stakes, curiosity, and taste—consistent from first word to last. | Committee neutrality, sycophantic hedging (*"While there are many valid views..."*), fake pep (*"Buckle up!"*). | Does the writer commit to a perspective instead of hovering nowhere? |
-| **5** | **Compression & Trusting the Reader** | Zero preamble, zero meta-signposting (*"In this essay I will..."*), zero explaining the joke or naming the emotion you already showed. | Summary recaps, spelling out subtext (*"She felt a wave of betrayal"*), repeating the thesis 3×. | Delete the first and last paragraphs—does the piece get *stronger*? |
-| **6** | **Structural Momentum** | Each paragraph creates a question, complication, or turn that earns the next. Sequenced for *discovery*, not encyclopedia dump. | Flat listicle stacking (*"Here are 5 reasons..."*), saggy middle, Hallmark-neat ending. | Does each section *complicate* the prior one, or just stack parallel bullets? |
-| **7** | **Intellectual & Emotional Honesty** | Refuses fake certainty, strawmen, therapy-speak, and unearned sentimentality. Names uncertainty plainly; lets motives stay messy. | Cherry-picked arguments, fake profundity, characters talking like HR/therapists. | Does any moment feel emotionally manipulated or intellectually slippery? |
-| **8** | **Restraint & Fit to Medium** | Knows when to leave a plain sentence alone. Never puts lyrical poetry into an investigative timeline or academic prose into a YouTube script. | Purple prose ("literary-flavored slop"), over-polishing away rough human edges. | **North-star bar:** *If this landed in my draft folder, would I keep working on it or scrap it?* |
+| **1** | **Reader-State Tracking** | Every term, person, concept, and referent is set up *before* the reader needs it. | **Over-compression:** assuming context a cold reader lacks; dropping undefined jargon or unintroduced names. *(Critical in spoken `script`, where listeners cannot re-read.)* | Have a cold reader (who has *not* seen the dossier) mark every sentence that leans on missing context. |
+| **2** | **Selection & Proportion** | Space matches importance; peripheral dossier facts are cut rather than stuffed in. | Encyclopedia dumping every dossier bullet, or burying the main finding in paragraph 14. | Do the `must_include` claims carry the structural weight, while `available` facts serve them cleanly? |
+| **3** | **Specificity & Grounding** | Ideas and scenes rest on concrete, dossier-supported particulars—moving cleanly between concrete and abstract. | Vague abstractions (*"profound impact"*) **or** second-order slop (one forced "quirky" prop per paragraph; invented specifics). | Swap the subject name: could this paragraph describe almost anything else? |
+| **4** | **Two-Sided Compression** | Nothing the reader does not need; *everything* the reader does need (including necessary setup, transitions, or methods paragraphs). | Padding/throat-clearing on one side; breathless, cryptic over-compression on the other. | Does every paragraph earn its place for the *intended audience*? |
+| **5** | **Rhythm & Syntax in Service of Sense** | Syntax follows meaning and sounds natural aloud; cadence never draws attention to itself. | Monotonous template cadence, compulsive rule-of-three lists, **or** performative *"long build → short punch"* AI house style. | Read two minutes aloud: where do you stumble, zone out, or hear a mechanical tic? |
+| **6** | **Structural Momentum & Payoff** | Order of revelation builds cleanly; the ending pays off what the opening set up. | Sagging middle, stacked parallel bullets with no progression, or an unearned/evasive ending. | Does each section complicate or advance the prior one? Does a cold reader's 1-sentence takeaway match the piece's core point? |
+| **7** | **Calibrated Honesty (Not Hedging)** | Uncertainty with a stated ground is **calibration** (keep it); uncertainty without a ground is a **hedge** (cut it). No implication beyond evidence. | Sycophantic *"on one hand / on the other"* mush, **or** false certainty that strips real caveats from the dossier. | Do the piece's certainty levels match the dossier's `modality` tags? |
+| **8** | **Voice, Humor & Human Presence** | Visible, consistent authorial judgment matching the reference voice—including room for dry wit, irony, and play where appropriate. | Committee neutrality, fake pep (*"Buckle up!"*), faked roughness, or coined-term Substack slop (*"the X Trap"*). | Does it sound like a specific mind made deliberate choices from start to finish? |
 
 ---
 
-## Layer 2: Mode-Specific Laws (4 Explicit Modes)
+## 2. What the Writer Owns, Per Mode (4 Explicit Modes)
 
-Every dataset row, Research Dossier, and Blind Arena comparison is tagged with one explicit `mode`—and evaluated **per mode** so strong performance in one genre cannot hide weakness in another:
+Upstream research owns discovering facts, steelmanning arguments, and conducting right-of-reply. **Longhand** owns **ordering, selection, setup, voice, attribution, and payoff**. Every sample and eval is tagged and scored **per mode**:
 
-| Mode Tag | Primary Job | Mode-Specific Parameters of "Good" | Classic LLM Failure Mode |
-| :--- | :--- | :--- | :--- |
-| **`script`** *(explainer & documentary video scripts)* | Hold *spoken attention* and build visual-mental models in real time | **Ear-first syntax** (spoken contractions, breathable clauses, zero tongue-twisters), **15-second tension hook** (curiosity gap without clickbait), **information-gap pacing** (every answer opens the next question), **visual-verbal split** (never narrate what's already on screen; write *for* the cut), **clean callback payoff**. | Sounds like a blog post read aloud, corny YouTuber clichés (*"Buckle up!"*), info-dumping before viewers care, ignoring visuals. |
-| **`essay`** *(analytical synthesis, criticism, Substack-style)* | Produce *genuine new clarity* by colliding ideas and evidence | **Non-obvious, arguable thesis** (a smart reader could disagree), **conceptual compression** (naming a crisp mechanism/frame), **steelmanning the strongest objection**, **original examples** (not a book report). | *"On one hand / on the other hand"* mush, summarizing sources without a take, *"double-edged sword"* endings. |
-| **`report`** *(investigative & narrative journalism)* | Establish *what happened, how we know, and why it matters* | **Evidence-to-claim discipline** (clear attribution, verified vs. alleged), **chronological/scene reconstruction from documents**, **real right-of-reply / steelmanning**, **zero editorializing adverbs**. | Faux true-crime hype, vague *"experts say"*, smoothing over contradictions, invented color or quotes. |
-| **`fiction`** *(short stories, scenes, novels)* | Make the reader inhabit a consciousness, moment, and tension | **Subtext** (what's unsaid > said), **distinct character voices** (recognizable without dialogue tags), **scene vs. summary control**, **psychic distance**, **un-neat endings**. | Therapy-speak dialogue, telling emotions, cliché props, tidy thematic wrap-ups. |
-
----
-
-## Layer 3: Style Coordinates (Taste Sliders — NOT Good vs. Bad)
-
-Instead of arguing whether Hemingway is "better" than Nabokov, treat voice as explicit coordinates tagged on every Research Dossier:
-
-- **Density:** `spare` (minimalist, clean) ↔ `layered` (rich, textured)
-- **Distance:** `cool` (deadpan, analytical, ironic) ↔ `warm` (intimate, conversational, lyrical)
-- **Register:** `spoken` (colloquial, direct) ↔ `formal` (essayistic, literary)
-- **Pacing:** `propulsive` (tight hooks, fast cuts) ↔ `lingering` (atmospheric, meditative)
-
-Good writing is **landing cleanly on the requested coordinates while scoring high on Layer 1 + Layer 2.**
+| Mode | What the Writer Owns | Mode-Specific Outcome Test |
+| :--- | :--- | :--- |
+| **`script`** *(explainer & documentary videos)* | Setup order, defining concepts before use, concrete-before-abstract analogies (flagged as analogies, not facts), breath-length spoken clauses, syncing verbal beats to available visuals *(naming what is on screen is fine when helpful; a 15-sec hook is a format choice, not a law)*. | **Listen once in a fixed TTS voice** (never grade scripts silently as essays!). Answer 2 cold comprehension questions and mark exact timestamps where you got confused or tuned out. |
+| **`essay`** *(analytical synthesis, criticism, personal/exploratory)* | Argument sequence, conceptual clarity, meeting the strongest objection where the reader naturally thinks of it *(argumentative essays test inference against contrary evidence; exploratory essays can shift understanding without a formal rebuttal)*. | Cold reader states **(1)** what they now understand, **(2)** which passage earned it, and **(3)** the strongest objection addressed. |
+| **`report`** *(investigative & narrative journalism)* | Per-claim attribution, strict verified-vs-alleged separation, chronological/document-backed order of revelation, describing right-of-reply *only* when documented in the dossier. | Reader's *"proven vs. alleged vs. uncertain"* list matches the dossier; a fact-checker can trace every consequential claim back to a `claim_id`. |
+| **`fiction`** *(short stories, scenes)* | Opening expectation → consequence/payoff, continuity of character knowledge, POV/tense discipline, subtext, and distinct character voices. *(Telling emotions is not automatically bad; stock clichés are.)* | Did you finish? Do you want the next page? Check character-knowledge continuity and what the ending did with the opening's promise. |
 
 ---
 
-## The Handoff Contract: `Research Dossier` → `Longhand Writer`
+## 3. Voice Conditioning: Reference Passages + Coarse Sliders
 
-Because Longhand operates as the **Craft Writer** downstream of a frontier **Researcher / Synthesizer**, every training example and production call uses one standard input schema:
+Four coarse sliders alone cannot define a human voice (two writers with identical sliders sound nothing alike, and `balanced` collapses into mush). Instead:
+- **Primary voice control:** Attach **1–2 short reference passages** (from real contributors or whitelisted authors) illustrating the target ear and sensibility.
+- **Secondary coarse sliders:** `density` (`spare` | `layered`), `distance` (`cool` | `warm`), `register` (`spoken` | `formal`), `pacing` (`propulsive` | `lingering`).
+
+---
+
+## 4. Claim-Addressable `Research Dossier` Schema
+
+Free-text bullet lists make faithfulness impossible to audit. Every nonfiction dossier uses structured, claim-addressable entries:
 
 ```yaml
 mode: script | essay | report | fiction
+audience: "Smart general viewer with zero prior domain jargon"
+purpose: "Explain why X failed and what actually caused Y"
+medium_constraints:
+  target_length_words: 1800
+  runtime_minutes: 10            # script only
+  available_visuals: [...]       # script only
+voice_reference_passages:
+  - "Short human reference excerpt showing target ear/cadence"
 style_coordinates:
-  density: spare | balanced | layered
-  distance: cool | balanced | warm
-  register: spoken | balanced | formal
-  pacing: propulsive | balanced | lingering
-target_length_words: 1200
+  density: spare | layered
+  distance: cool | warm
+  register: spoken | formal
+  pacing: propulsive | lingering
 core_tension_or_thesis: >
-  The central paradox, arguable thesis, or dramatic turn (plus caveats / counterpoints).
-verified_facts_and_quotes:
-  - "Specific verified fact, date, number, or verbatim quote [attribution]."
-  - "Explicit uncertainty or steelmanned counterargument that MUST NOT be smoothed away."
-beats_and_visuals: # optional structural sequence (and visual cues for `script`)
-  - "Beat 1: ..."
+  The central question, arguable thesis, or dramatic premise.
+claims:                          # nonfiction (`script`, `essay`, `report`)
+  - id: C1
+    text: "Exact factual claim, statistic, or verbatim quote"
+    attribution: "Named source / filing / speaker"
+    source_span: "Pointer to upstream evidence"
+    modality: verified | alleged | uncertain
+    priority: must_include | available
+  - id: C2
+    text: "Key caveat or strongest contrary evidence"
+    attribution: "..."
+    modality: verified | uncertain
+    priority: must_include
+allowed_analogies:               # optional flagged non-fact explanatory bridges
+  - "Structural analogy allowed if clearly framed as an analogy, not a fact"
+fiction_canon:                   # fiction only
+  setting_and_rules: "..."
+  character_knowledge: "..."     # who knows what, and when
+  may_invent: "Minor sensory details and dialogue consistent with canon"
 ```
 
-### Mandatory 9th Check (Production Gate): **Dossier Faithfulness**
-A pleasant-sounding draft that invents a statistic, mangles a quote, or smooths over a real caveat from the dossier is a **hard fail**. Every `script`, `essay`, and `report` eval explicitly audits:
-1. **Zero invented claims, numbers, dates, or quotes** absent from `verified_facts_and_quotes`.
-2. **Preserved nuance/caveats:** real uncertainties and counterarguments from the dossier survive intact rather than being flattened into smooth certainty.
+### Faithfulness Audit Rules (Separate From Cold Reading!)
+Checked by dedicated **Faithfulness Auditors** + deterministic/semantic verifiers *before* craft ranking:
+1. **Hard errors (disqualify or trigger paragraph repair):** Invented numbers/dates/quotes, misattributed claims, `alleged` turned into `verified`, dropped `must_include` caveats.
+2. **Subtle distortion audit (tested on seeded distortion sets):** Hedge weakening (*"may correlate"* → *"drives"*), scope broadening (*"one study"* → *"studies show"*), denominator swaps, and insinuation by juxtaposition.
+3. **Permitted creative freedom:** Supported synthesis, marked inference, and clearly framed explanatory analogies (`script`/`essay`). Writers are explicitly **expected to omit** unnecessary `available` claims for proportion.
 
 ---
 
-## Operational Blind Arena Eval Card
+## 5. Blind Arena Evaluation Card (Cold Readers Only)
 
-Every Blind Arena matchup (run by **held-out readers** who did not author the training data) uses three concrete steps:
+**Critical separation:** Arena readers **never** see the full `Research Dossier` (seeing it makes them blind to missing-context / reader-state errors!). Faithfulness is audited separately before or alongside the Arena.
 
-1. **Auto-Fail Checks:** Prompt refusal/preachiness, ignored mode/constraints, unmistakable AI template slop, or (in `script`/`essay`/`report`) hallucinated facts/dropped caveats.
-2. **5 Observable Craft Checks:** *Aliveness/Surprise*, *Specificity*, *Ear/Rhythm*, *Compression/Subtext*, and *Mode Execution*.
-3. **The North-Star Human Decision:**
-   - Choice: **`Draft A`** / **`Draft B`** / **`Tie`** / **`Neither is usable`**
-   - Prompt: **"Which draft would you actually keep working on (or keep reading/watching)?"**
-   - Required markup: highlight the **single sharpest line** and the **single deadest / most-AI line** in the pair.
+1. **Context Shown:** Only `mode`, `audience`, `purpose`, and `medium_constraints` (plus fixed-TTS audio playback for `script`).
+2. **Primary Holistic Choice FIRST (Before Any Sub-Checks to Prevent Anchoring):**
+   - **`Draft A`** / **`Draft B`** / **`Tie`** / **`Neither is usable`**
+   - **Reader Question (Primary Ship Metric):** *"For this audience and purpose, which piece would you actually **publish, record, or finish reading**?"*
+   - *(Editor salvageability—"which would you keep working on?"—is logged only as a separate optional editor label, never merged into the reader win rate.)*
+3. **Lightweight Diagnostic Markup:**
+   - Mark **where you got confused, lost context, or stopped wanting to read** (replaces *"sharpest line"*, which rewards aphorism/zinger density).
+   - Optional: note the **decisive passage or structural choice** that won or lost the matchup.
+4. **Built-In Calibration & Integrity Controls:**
+   - **Hidden human anchors:** Real human drafts written from the *same* dossiers appear anonymously in the Arena so we measure absolute progress (and `Neither` rate), not just model-vs-model Elo.
+   - **Attention checks:** Occasional pairings of a draft against an intentionally degraded copy.
+   - **Phase-1 Zero-GPU Rubric Sanity Check:** Before any training, verify that cold Arena readers cleanly rank **known-great published pieces > competent content-mill pieces > frontier-default LLM outputs** with solid inter-rater agreement. If the card cannot separate those three, fix the card first.
