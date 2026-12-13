@@ -1,72 +1,38 @@
 # Contributing to Longhand
 
-Welcome! You do **not** need to know Git or machine learning to make a huge impact here—our highest-leverage contributions come from writers, video creators, editors, journalists, fact-checkers, and cold readers.
+Longhand is building an open-source writing model for scripts, essays, reports, and fiction. Choose a guide to see how you can help. A GitHub account and a browser are enough to get started.
 
----
+## Choose a role
 
-## Ways to Contribute (Strictly Separated Roles)
+| I want to | Start here | What helps |
+| --- | --- | --- |
+| Compare two drafts and say where I lost interest | [Cold readers](./docs/contributing/COLD_READERS.md) | A fresh pair of eyes or ears |
+| Check claims against their sources | [Fact-checkers](./docs/contributing/FACT_CHECKERS.md) | An eye for evidence and uncertainty |
+| Write an original piece or offer existing work | [Writers](./docs/contributing/WRITERS.md) | Experience writing for an audience |
+| Improve a paragraph or recommend a source | [Editors](./docs/contributing/EDITORS.md) | Close reading and editing |
+| Build data tools or design experiments | [Engineers](./docs/contributing/ENGINEERS.md) | Software or research experience |
 
-To keep our evaluations honest and non-circular, contributors pick **either** a **Production/Editorial lane** *or* an **Independent Eval lane** (never both on the same release cycle):
+## What's open now?
 
-### 1. Cold Readers & Evaluators *(Zero Technical Setup — Kept Strictly Separate From Authors!)*
-- You do **not** write training data, do **not** take the editor quiz, and do **not** see the Research Dossier (so you can spot missing context and undefined jargon like a real audience member!).
-- In the **Blind Arena**, read two unlabeled drafts (or listen once via fixed TTS for **`script`**) and choose **`A / B / Tie / Neither`** on: **"For this audience and purpose, which piece would you actually publish, record, or finish reading?"**
-- Mark exact places where you got confused or stopped wanting to read.
+You can review the [writing rubric](./rubrics/WHAT_GOOD_MEANS.md), suggest a source, improve the docs, or propose an experiment today. [Search existing issues](https://github.com/goodnight000/longhand/issues) or [open one](https://github.com/goodnight000/longhand/issues/new) with a link, an example, and your suggestion.
 
-### 2. Faithfulness Auditors *(Fact-Checkers & Researchers)*
-- Compare drafts against the claim-addressable **Research Dossier** to catch invented numbers/quotes, `alleged → verified` drift, hedge weakening, denominator swaps, and dropped `must_include` caveats.
-- Help build seeded-distortion test cases to calibrate our automated faithfulness verifier.
+Code and documentation contributions are open to everyone. You can [submit a pull request](#make-a-pull-request) directly.
 
-### 3. Writers, Scriptwriters & Editors *(Editorial & Taste Pod)*
-- **Fresh-From-Dossier Writing:** Pick a claim-addressable Research Dossier in the **Dossier Writing Studio** (in-browser editor with revision telemetry) and write the `script`, `essay`, `report`, or `fiction` **fresh without seeing an AI draft**.
-- **Pre-Nov-2022 Archives & Backlists:** Donate your own essays, explainer scripts, or stories published before November 2022 (with archive links/timestamps) or rights-reverted backlist works under `CC-BY-4.0` / `CC0-1.0`.
-- **Span-Level Paragraph Edits & Trusted Editor Review:** Pass the **40+ item craft calibration** (with ongoing gold checks) to curate our Public Domain works whitelist and perform targeted paragraph edits for our Layer 2 judge experiment.
+## Pilot
 
-### 4. Engineers & Researchers *(Data, Training & Eval Pods)*
-- Build and maintain the **100% open-source** data & eval pipelines (`datatrove`, MinHash dedup, faithfulness pre-cleaning, provenance validator, regurgitation probes).
-- Maintain reproducible Docker images, **Axolotl** `glm5_next` / `gemma4` / `olmo` LoRA configs, `ModernBERT-Large` paragraph judge scripts, and **vLLM/SGLang** serving on borrowed **NVIDIA GB300** hardware.
+During the [pilot](./ROADMAP.md#6-phased-execution-plan), 15 to 20 contributors will test the writing, editing, fact-checking, and blind reading workflows before we expand to 200 people.
 
----
+## Shared principles
 
-## Non-Negotiable Data & Copyright Rules
+- **Protect first impressions.** For each release, choose either cold reading or work on the underlying material. Writers, editors, and fact-checkers can't also judge drafts as cold readers that cycle.
+- **Keep private work private.** GitHub issues and pull requests are public. Leave out unpublished writing, private contact details, rights agreements, and evaluation materials.
+- **Use human writing.** We can't accept AI-drafted, expanded, or polished prose as human writing for training. Offer your own work under `CC-BY-4.0` or `CC0-1.0`. See the [source rules](./docs/DATA_PLAYBOOK.md) and [provenance requirements](./docs/contributing/ENGINEERS.md#provenance-for-dataset-maintainers). Code uses [Apache 2.0](./LICENSE).
 
-Every token in Longhand's **post-training dataset delta** must be **100% legally clean** and **100% human-authored on target outputs**:
+## Make a pull request
 
-1. **Zero AI-generated or AI-polished target text.** Do not submit prose drafted, expanded, or "lightly smoothed" by any LLM. Submissions through the Dossier Writing Studio log in-browser revision telemetry; suspiciously pasted or flagged drafts undergo manual audit.
-2. **Zero unauthorized copyrighted material.** Never upload scraped novels, paywalled Substacks/articles, Hollywood screenplays, shadow-library files, or `CC-BY-NC` / `CC-BY-ND` works. Only contribute:
-   - Your own original writing / pre-Nov-2022 archives / rights-reverted works (`CC-BY-4.0` or `CC0-1.0`),
-   - Whitelisted, jurisdiction-verified Public Domain works (including verified translator PD status), or
-   - Verified `CC0` / `CC-BY` (Tier 1) or approved `CC-BY-SA` (Tier 2) sources.
-3. **2% Per-Contributor Cap.** Individual contributor prose is capped at ~2% of the human-originals bucket and weighted by dev-pool blind reader ratings.
-4. **Mandatory Provenance Manifest.** Every dataset shard or submission must include:
-   ```json
-   {
-     "doc_id": "unique-id",
-     "author_or_origin": "contributor handle or verified public source",
-     "source_repo": "collective_studio | standard_ebooks | gwern | ...",
-     "license_spdx": "CC-BY-4.0 | CC0-1.0 | Public-Domain | CC-BY-SA-4.0",
-     "tier": 1,
-     "pub_year": 2026,
-     "author_death_year": null,
-     "translator_death_year": null,
-     "pd_scope": "not_applicable | global | us_only",
-     "mode": "script | essay | report | fiction",
-     "voice_ref_id": "ref-passage-id",
-     "style_coordinates": {
-       "density": "spare",
-       "distance": "warm",
-       "register": "spoken",
-       "pacing": "propulsive"
-     },
-     "human_authorship_attestation": true
-   }
-   ```
+For larger changes, consider opening an issue first to discuss the approach.
 
----
-
-## Governance & Workflow
-
-- **Core Maintainer Ring (5–7 leads):** Owns dataset snapshot merges, eval gates, and GB300 burst scheduling.
-- **Pilot First:** All workflows and the Blind Arena are dogfooded with **15–20 contributors** (plus the Phase-1 zero-GPU rubric sanity check) before opening to all 200.
-- **Run Proposals:** Every GB300 burst requires a short PR in `rfcs/` naming the hypothesis (`H1`–`H7`), pinned `git_sha` + `hf_dataset_sha`, exact Axolotl config, estimated GPU-hours, and blind-eval ship gate.
-- **Code License:** All code contributions are licensed under [Apache-2.0](./LICENSE).
+1. **Edit** one file with GitHub's pencil icon. For several files, fork the repository and branch from `main`.
+2. **Check** the Markdown preview and changed links. For the [visual guide](./docs/longhand-training-visual-guide.html), open the HTML locally and try the affected controls.
+3. **Open a pull request (PR) against `main`.** Explain why you made the change and how you checked it. Link related issues. Include a screenshot for visual changes or a reproducible example for new tooling.
+4. **Respond to review** in the PR and push revisions to the same branch.
