@@ -1,6 +1,6 @@
 # Longhand — Clean-Room Data Acquisition & Curation Playbook
 
-> **Goal:** Acquire, author, audit, and clean **100% legally clean, 100% human-authored target prose** for Longhand's **post-training dataset delta**, matched directly to our production contract (`Claim-Addressable Research Dossier → Living Human Piece` across `script`, `essay`, `report`, and `fiction`).
+> **Goal:** Acquire, author, audit, and clean **100% legally clean, 100% human-authored target prose** for Longhand's **post-training dataset delta**, paired with research dossiers for scripts, essays, reports, and fiction.
 
 *(Honest scope note: "100% legally clean" applies to **Longhand's post-training dataset delta**. Upstream open-weights base models carry undisclosed pretraining corpora; `Olmo-3.1-32B-Instruct-SFT` is included in our bake-off as a disclosed-pretraining control.)*
 
@@ -13,7 +13,7 @@
    - For any revision/edit training example, **mask all copied AI text to `0.0x` loss**.
    - LLMs operate strictly on the **input side** (extracting dry dossiers from human texts) or generating **baseline/candidate drafts** for human/judge comparison.
 2. **No Hallucination-Inducing Training Pairs (Critical Faithfulness Fix!):**
-   - **Run the Faithfulness Checker over our own SFT training set BEFORE training.** Drop or trim any nonfiction `(Dossier → Human Piece)` pair whose target asserts checkable facts missing from its dossier—otherwise SFT literally trains the model to fabricate details!
+   - **Run the Faithfulness Checker over our own SFT training set BEFORE training.** Drop or trim any nonfiction piece that makes factual claims its dossier does not support.
    - **No "sparse briefs" for nonfiction** (`script`, `essay`, `report`): never pair a 3-bullet brief with a 3,000-word fact-dense piece. Short briefs must map only to short pieces (or `fiction` where invention is explicitly permitted).
 3. **Two-Tier License Boundary:**
    - **Tier 1 (Zero Copyleft):** Jurisdiction-verified Public Domain, `CC0-1.0`, `CC-BY-3.0/4.0`, `Apache-2.0`, `MIT`.
@@ -29,7 +29,7 @@
 
 | Source Bucket | License | Target Modes | Rules & Notes |
 | :--- | :--- | :--- | :--- |
-| **Fresh-From-Dossier Collective Originals** | `CC-BY-4.0` / `CC0-1.0` (contributor CLA) | **`script`**, **`essay`**, **`report`**, **`fiction`** | **Highest-signal core gold.** Written fresh from a real claim-addressable Research Dossier *without seeing an AI draft* (zero structural slop inheritance). Realistic target: **500–1,500 vetted pieces** (pilot with 15–20 people first). Commission **two independent human drafts** on a subset of identical fresh briefs to prove multiple valid structures! |
+| **Fresh-From-Dossier Collective Originals** | `CC-BY-4.0` / `CC0-1.0` (contributor CLA) | **`script`**, **`essay`**, **`report`**, **`fiction`** | **Highest-signal core gold.** Written fresh from a real claim-addressable Research Dossier *without seeing an AI draft* (zero structural slop inheritance). Realistic target: **500–1,500 vetted pieces** (pilot with 15 to 20 people first). Commission **two independent human drafts** on a subset of identical fresh briefs to prove multiple valid structures! |
 | **Contributors' Pre-Nov-2022 Archived Writing** | `CC-BY-4.0` / `CC0-1.0` (author grant) | `script`, `essay`, `report`, `fiction` | Essays, newsletters, explainer scripts, and stories with **verifiable pre-Nov-2022 archive timestamps** (Wayback / Git / blog history) = cryptographic proof of zero AI assistance. |
 | **Opt-In Creator Explainer Scripts & Approved Interviews** | Direct creator `CC-BY` / `CC0` consent | **`script`**, `report` | Real YouTube/documentary scripts and speaker-approved edited transcripts donated by creators. |
 | **Rights-Reverted Author Backlists** | Direct author `CC-BY` / `CC0` donation | `fiction`, `report`, `essay` | Published writers donating out-of-print / rights-reverted stories and longform pieces. |
@@ -74,7 +74,7 @@ Reverse-extracted dossiers leak which facts mattered and their exact order if bu
 Only scale if the Phase-2 **human-editor check** (having a human editor pick the best of 4 accurate drafts beats draft #1 with cold readers) proves paragraph reranking is worth building:
 - **Unit of text:** **≤1,000-token passages** (fits comfortably inside `ModernBERT-Large` with a mode tag + reference context—never truncating a 6,000-word piece!).
 - **High-density label sources (10–20× more labels per session than whole-piece edits):**
-  1. **Span-level revision telemetry** from the Dossier Writing Studio (early awkward paragraph → polished final paragraph by the same human writer).
+  1. **Span-level revision telemetry** from the Dossier Writing Studio showing how the same writer revised a paragraph from first draft to final copy.
   2. **~1,000 surgical expert paragraph edits** of *our own SFT model's* drafts across `script`, `essay`, `report`, and `fiction` (plus license-checked warm-start from Paper #1's released WQRM/LAMP if compatible).
   3. **Same-model, same-dossier passage pairs** + Arena *"got confused / stopped reading here"* highlights.
 - **NO naive `10.0`-scored classic anchors** (teaching `10.0` classic vs. `5.0` AI creates an era/typography detector instead of a same-model craft ranker; use human anchors anonymously in blind comparisons instead).
@@ -85,11 +85,11 @@ Only scale if the Phase-2 **human-editor check** (having a human editor pick the
 
 - **Pilot `dataset-v0.1` (Phase 2 — 500–1,000 examples, ~5M–10M train tokens @ ~5k tok/ex):**
   - 30% Fresh-from-dossier human originals (pilot 15–20 contributors, all 4 modes)
-  - 70% Faithfulness-cleaned, production-shaped clean-room `Dossier → Prose`
+  - 70% verified pairs of research dossiers and human writing from approved sources
   - Plus Burst #1 ablation (`0%` vs. `10%` strictly human `OpenAssistant/oasst2` + surgical edits for H7) and H1 Arm B (`+4,500` bulk clean-room examples).
 - **Flagship `dataset-v1.0` (Phase 5 — 10,000–15,000 examples, ~100M–150M train tokens, 2 epochs):**
   - **500–1,500** top-rated Fresh-From-Dossier originals + pre-Nov-2022 contributor archives + donated backlists
-  - **9,000–13,500** faithfulness-cleaned, production-shaped clean-room `Dossier → Prose` across all 4 modes
+  - **9,000–13,500** verified pairs of research dossiers and human writing from approved sources across all 4 modes
   - Optional `0%` or `10%` human-only replay (decided by H7). **No CPT in v1.**
 
 ---

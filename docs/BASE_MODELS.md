@@ -1,6 +1,6 @@
 # Longhand — Base Model Evaluation (Cloud / GB300, 100% Open-Source Stack)
 
-> **Context:** Longhand does **not** need to run on a 24GB home GPU, and we do **not** use closed fine-tuning SaaS (no Tinker). Training and batch eval run on a borrowed **NVIDIA GB300** via **100% open-source Axolotl + vLLM/SGLang**, acting as the **Craft Writer** downstream of a frontier researcher (`Research Dossier → Living Human Piece`).
+Longhand writes from a dossier prepared by a research model. We use a borrowed NVIDIA GB300 for training and batch evaluation, with Axolotl and vLLM or SGLang. We don't use hosted fine-tuning services such as Tinker. Models don't need to fit on a 24 GB home GPU.
 
 ---
 
@@ -13,7 +13,7 @@
 | **Context Window** | **1M native** |
 | **License** | **MIT** (fully permissive for open weights & commercial use) |
 | **Open-Source Training** | **Official Axolotl support** (`src/axolotl/model_support/glm5_next`) with LoRA/QLoRA + FSDP2 + Cut Cross Entropy (CCE) |
-| **Serving Reality Check** | Official **vLLM recipe** (`recipes.vllm.ai/zai-org/GLM-5.3-Flash`) includes a **4×GB300 fast path that disables runtime LoRA**—so Phase 3 **must** verify our exact **train → merge/export → reload → serve** path on the friend's actual GB300 tier before committing! |
+| **Serving Reality Check** | Official **vLLM recipe** (`recipes.vllm.ai/zai-org/GLM-5.3-Flash`) includes a **4×GB300 fast path that disables runtime LoRA**. In Phase 3, test training, merging and exporting, reloading, and serving on the available GB300 tier before committing! |
 
 ### Axolotl `glm5_next` Guardrails & Open Tests
 1. **Forced Thinking (`low` / `high` / `max`):** Z.ai's stock API rejects `thinking: disabled`. In Burst #1, explicitly A/B **(a) empty `<think></think>`** vs. **(b) terse 2–3 bullet craft check** vs. **(c) stock `reasoning_effort: "low"`** (Hypothesis H4).
@@ -36,7 +36,7 @@
 
 We crown the flagship **empirically in Phase 4** on identical fresh `Research Dossier` tests:
 
-| Model (HF ID) | Params (Total / Active) | License | True Raw `-Base`? | Strengths for Dossier → Prose | Caveats / Role |
+| Model (HF ID) | Params (Total / Active) | License | True Raw `-Base`? | Strengths when writing from a dossier | Caveats / Role |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`zai-org/GLM-5.3-Flash`** | **320B / 18B** MoE | **MIT** | No (post-trained) | **Primary Favorite.** MIT license, 1M ctx, strong structure, official Axolotl `glm5_next` support. | Forced thinking in stock release; verify single-box fit & merged vLLM serve in Phase 3. |
 | **`google/gemma-4-31B-it` & `google/gemma-4-31B`** | **30.7B Dense** | **Apache 2.0** | **YES** (`-pt` + `-it`) | **Best 31B Bake-Off Control.** `262K` English-friendly SentencePiece tokenizer; fits pure BF16 on 1× B300; tests both **Base vs. `-it`** (after verifying chat-token embeddings on Base) AND **matched-cost `31B + local selection` vs. `320B single-sample`**. | 50 of 60 layers use 1,024-tok sliding window (test multi-section dossier continuity explicitly). |
